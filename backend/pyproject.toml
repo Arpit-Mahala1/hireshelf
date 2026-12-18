@@ -20,7 +20,6 @@ ignore = ["B008"]  # FastAPI's Depends() in argument defaults is the intended st
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-markers = ["perf: timing-sensitive tests, skipped unless RUN_PERF=1"]
 filterwarnings = [
   # Starlette suggests a different HTTP client for TestClient; httpx is what FastAPI documents.
   "ignore:Using .httpx. with .starlette.testclient. is deprecated:DeprecationWarning",
