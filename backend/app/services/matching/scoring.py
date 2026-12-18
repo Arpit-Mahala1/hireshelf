@@ -99,15 +99,21 @@ def score_match(
     components = tuple(
         Component(key, weight * scale, fit, weight * scale * fit) for key, weight, fit in raw
     )
-    score = round(sum(c.points for c in components))
     return MatchResult(
-        score=min(100, max(0, score)),
+        score=integer_score(raw, total_weight),
         components=components,
         matched_required=matched_required,
         missing_required=job.required - candidate.skills,
         matched_nice=matched_nice,
         extra_skills=candidate.skills - job.required - job.nice,
     )
+
+
+def integer_score(raw: list[tuple[str, float, float]], total_weight: float) -> int:
+    """Round half up to whole points. The SQL shortlist (repositories/sql_score.py) repeats
+    this exact arithmetic, including the 6-decimal round that absorbs float noise."""
+    weighted = sum(weight * fit for _, weight, fit in raw)
+    return int(round(weighted * 100.0 / total_weight, 6) + 0.5)
 
 
 def sort_key(item_id: int, result: MatchResult) -> tuple[int, int, int]:

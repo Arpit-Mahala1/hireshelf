@@ -14,9 +14,10 @@ from app.core.errors import NotFound, Unprocessable
 from app.models import Job, User
 from app.repositories import candidates as candidate_repo
 from app.repositories import jobs as job_repo
-from app.repositories.jobs import JobFilters
+from app.repositories import shortlists
 from app.repositories.reference import get_catalog
 from app.repositories.rows import CandidateRow, JobRow
+from app.repositories.shortlists import JobFilters, SearcherTraits
 from app.schemas.common import Page
 from app.schemas.match import CandidateMatch, JobDetail, JobMatch
 from app.services import candidates as candidate_service
@@ -50,7 +51,9 @@ def rank_jobs(
     db: Session, candidate: CandidateProfileView, skill_ids: list[int], filters: JobFilters
 ) -> RankedJobs:
     limit = get_settings().shortlist_size
-    rows = job_repo.shortlist_for_candidate(db, skill_ids, filters, limit + 1)
+    traits = SearcherTraits(candidate.experience, candidate.location_ids, candidate.job_type_pref)
+    ids = shortlists.jobs_for_candidate(db, skill_ids, traits, filters, limit + 1)
+    rows = job_repo.load_rows(db, ids[:limit])
     searcher = CandidateProfileView(
         skills=frozenset(skill_ids),
         experience=candidate.experience,
@@ -58,16 +61,16 @@ def rank_jobs(
         job_type_pref=candidate.job_type_pref,
     )
     scored = []
-    for row in rows[:limit]:
+    for row in rows:
         profile = mappers.job_profile(row)
         scored.append((row, profile, score_match(profile, searcher)))
     scored.sort(key=lambda item: sort_key(item[0].id, item[2]))
-    return RankedJobs(tuple(scored), truncated=len(rows) > limit)
+    return RankedJobs(tuple(scored), truncated=len(ids) > limit)
 
 
 def rank_candidates(db: Session, job: JobRow) -> RankedCandidates:
     limit = get_settings().shortlist_size
-    ids = candidate_repo.shortlist_for_job(db, job.id, limit + 1)
+    ids = shortlists.candidates_for_job(db, job, limit + 1)
     rows = candidate_repo.load_rows(db, ids[:limit])
     profile = mappers.job_profile(job)
     scored = []

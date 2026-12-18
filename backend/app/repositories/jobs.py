@@ -1,19 +1,8 @@
-from dataclasses import dataclass
-
-from sqlalchemy import Float, case, cast, delete, func, insert, select
+from sqlalchemy import delete, func, insert, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Job, JobSkill
-from app.models.enums import JobStatus
 from app.repositories.rows import JobRow
-
-
-@dataclass(frozen=True)
-class JobFilters:
-    job_type: str | None = None
-    location_id: int | None = None
-    remote_only: bool = False
-    experience: float | None = None  # keep jobs whose min-max range contains this many years
 
 
 def _skill_rows(skill_ids: dict[int, bool]) -> list[dict]:
@@ -86,41 +75,6 @@ def to_row(job: Job) -> JobRow:
         required=frozenset(s.skill_id for s in job.skills if s.is_required),
         nice=frozenset(s.skill_id for s in job.skills if not s.is_required),
     )
-
-
-def shortlist_for_candidate(
-    db: Session, skill_ids: list[int], filters: JobFilters, limit: int
-) -> list[JobRow]:
-    """Open jobs sharing at least one required skill, best required-coverage first.
-
-    Starts from the (skill_id, job_id, is_required) index entries for the candidate's skills,
-    so only jobs that can possibly match are touched.
-    """
-    required = func.sum(case((JobSkill.is_required.is_(True), 1), else_=0))
-    nice = func.sum(case((JobSkill.is_required.is_(True), 0), else_=1))
-    coverage = cast(required, Float) / func.max(Job.required_count)
-
-    stmt = (
-        select(Job.id)
-        .join(JobSkill, JobSkill.job_id == Job.id)
-        .where(JobSkill.skill_id.in_(skill_ids), Job.status == JobStatus.OPEN.value)
-    )
-    if filters.job_type:
-        stmt = stmt.where(Job.job_type == filters.job_type)
-    if filters.location_id:
-        stmt = stmt.where(Job.location_id == filters.location_id)
-    if filters.remote_only:
-        stmt = stmt.where(Job.is_remote.is_(True))
-    if filters.experience is not None:
-        stmt = stmt.where(Job.min_exp <= filters.experience, Job.max_exp >= filters.experience)
-
-    stmt = (
-        stmt.group_by(Job.id)
-        .having(required >= 1)
-        .order_by(coverage.desc(), nice.desc(), Job.id.asc())
-        .limit(limit)
-    )
-    return load_rows(db, list(db.execute(stmt).scalars()))
 
 
 def load_rows(db: Session, ids: list[int]) -> list[JobRow]:

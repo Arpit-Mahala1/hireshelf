@@ -1,7 +1,7 @@
-from sqlalchemy import case, delete, func, insert, select
+from sqlalchemy import delete, insert, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import CandidateLocation, CandidateProfile, CandidateSkill, JobSkill
+from app.models import CandidateLocation, CandidateProfile, CandidateSkill
 from app.repositories.rows import CandidateRow
 
 
@@ -56,26 +56,6 @@ def save(
 def delete_profile(db: Session, profile: CandidateProfile) -> None:
     db.delete(profile)
     db.commit()
-
-
-def shortlist_for_job(db: Session, job_id: int, limit: int) -> list[int]:
-    """Candidate ids with at least one required skill of the job, best overlap first.
-
-    Joins the job's few skill rows to candidate_skills through the (skill_id, candidate_id)
-    index and aggregates per candidate. The full table is never scanned.
-    """
-    required = func.sum(case((JobSkill.is_required.is_(True), 1), else_=0))
-    nice = func.sum(case((JobSkill.is_required.is_(True), 0), else_=1))
-    stmt = (
-        select(CandidateSkill.candidate_id)
-        .join(JobSkill, JobSkill.skill_id == CandidateSkill.skill_id)
-        .where(JobSkill.job_id == job_id)
-        .group_by(CandidateSkill.candidate_id)
-        .having(required >= 1)
-        .order_by(required.desc(), nice.desc(), CandidateSkill.candidate_id.asc())
-        .limit(limit)
-    )
-    return list(db.execute(stmt).scalars())
 
 
 def load_rows(db: Session, ids: list[int]) -> list[CandidateRow]:

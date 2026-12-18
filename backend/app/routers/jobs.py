@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Query, status
 
 from app.models.enums import JobType
-from app.repositories.jobs import JobFilters
+from app.repositories.shortlists import JobFilters
 from app.routers.deps import AnyUser, CandidateUser, DbSession, EmployerUser, Paging
 from app.schemas.common import MAX_ID, ErrorOut, Page, SkillName
 from app.schemas.job import JobIn, JobOut, JobSummary, JobUpdate
