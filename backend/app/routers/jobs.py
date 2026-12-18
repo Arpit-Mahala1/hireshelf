@@ -1,10 +1,17 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, status
 
 from app.models.enums import JobType
 from app.repositories.shortlists import JobFilters
-from app.routers.deps import AnyUser, CandidateUser, DbSession, EmployerUser, Paging
+from app.routers.deps import (
+    AnyUser,
+    CandidateUser,
+    DbSession,
+    EmployerUser,
+    Paging,
+    limit_search,
+)
 from app.schemas.common import MAX_ID, ErrorOut, Page, SkillName
 from app.schemas.job import JobIn, JobOut, JobSummary, JobUpdate
 from app.schemas.match import CandidateMatch, JobDetail, JobMatch
@@ -17,7 +24,7 @@ MAX_SEARCH_SKILLS = 20
 JobId = Annotated[int, Path(ge=1, le=MAX_ID)]
 
 
-@router.get("/search", response_model=Page[JobMatch])
+@router.get("/search", response_model=Page[JobMatch], dependencies=[Depends(limit_search)])
 def search_jobs(
     user: CandidateUser,
     db: DbSession,
@@ -77,7 +84,12 @@ def delete_job(job_id: JobId, user: EmployerUser, db: DbSession) -> None:
     job_service.delete(db, user, job_id)
 
 
-@router.get("/{job_id}/candidates", response_model=Page[CandidateMatch], responses=NOT_FOUND)
+@router.get(
+    "/{job_id}/candidates",
+    response_model=Page[CandidateMatch],
+    dependencies=[Depends(limit_search)],
+    responses=NOT_FOUND,
+)
 def ranked_candidates(
     job_id: JobId, user: EmployerUser, db: DbSession, paging: Paging
 ) -> Page[CandidateMatch]:

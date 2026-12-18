@@ -49,6 +49,13 @@ class Settings(BaseSettings):
             raise ValueError(f"JWT_SECRET must be at least {MIN_SECRET_LENGTH} characters")
         return value
 
+    @field_validator("cors_origins")
+    @classmethod
+    def origins_are_explicit(cls, value: str) -> str:
+        if "*" in value:
+            raise ValueError("CORS_ORIGINS must list exact origins, not wildcards")
+        return value
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

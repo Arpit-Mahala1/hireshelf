@@ -1,5 +1,6 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
+from app.core.rate_limit import limit_auth
 from app.routers.deps import AnyUser, AuthDep, DbSession
 from app.schemas.auth import LoginIn, RegisterIn, TokenOut, UserOut
 from app.schemas.common import ErrorOut
@@ -10,6 +11,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post(
     "/register",
+    dependencies=[Depends(limit_auth)],
     response_model=TokenOut,
     status_code=status.HTTP_201_CREATED,
     responses={409: {"model": ErrorOut}, 422: {"model": ErrorOut}},
@@ -19,7 +21,12 @@ def register(data: RegisterIn, db: DbSession) -> TokenOut:
     return auth_service.register(db, data)
 
 
-@router.post("/login", response_model=TokenOut, responses={401: {"model": ErrorOut}})
+@router.post(
+    "/login",
+    response_model=TokenOut,
+    dependencies=[Depends(limit_auth)],
+    responses={401: {"model": ErrorOut}, 429: {"model": ErrorOut}},
+)
 def login(data: LoginIn, db: DbSession) -> TokenOut:
     return auth_service.login(db, data)
 

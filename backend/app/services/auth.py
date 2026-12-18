@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core import security
 from app.core.errors import Conflict, Unauthorized
+from app.core.rate_limit import login_guard
 from app.models import User
 from app.repositories import users
 from app.schemas.auth import LoginIn, RegisterIn, TokenOut, UserOut
@@ -32,12 +33,14 @@ def register(db: Session, data: RegisterIn) -> TokenOut:
 
 
 def login(db: Session, data: LoginIn) -> TokenOut:
+    login_guard.check(data.email)
     user = users.get_by_email(db, data.email)
     if user is None:
         security.burn_password_time(data.password)
+    if user is None or not security.verify_password(data.password, user.password_hash):
+        login_guard.record_failure(data.email)
         raise Unauthorized(BAD_LOGIN)
-    if not security.verify_password(data.password, user.password_hash):
-        raise Unauthorized(BAD_LOGIN)
+    login_guard.clear(data.email)
     return _token_response(user)
 
 

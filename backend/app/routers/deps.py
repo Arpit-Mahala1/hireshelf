@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.errors import Forbidden, Unauthorized
+from app.core.rate_limit import enforce
 from app.core.security import TokenClaims, decode_access_token
 from app.models import User
 from app.models.enums import Role
@@ -76,3 +77,8 @@ def page_params(
 
 
 Paging = Annotated[PageParams, Depends(page_params)]
+
+
+def limit_search(user: Annotated[User, Depends(current_user)]) -> None:
+    """Dependency for the ranking endpoints: limited per signed-in user."""
+    enforce("search", str(user.id), get_settings().search_rate_limit)

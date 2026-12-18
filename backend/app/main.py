@@ -4,10 +4,13 @@ import logging
 
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.core.config import get_settings
 from app.core.errors import AppError
+from app.core.middleware import BodySizeLimitMiddleware, SecurityHeadersMiddleware
 from app.routers import auth, candidates, jobs, reference
 
 logger = logging.getLogger("hireshelf")
@@ -70,6 +73,18 @@ def register_error_handlers(app: FastAPI) -> None:
 def create_app() -> FastAPI:
     app = FastAPI(title="Hireshelf API", version="1.0.0", docs_url="/docs", redoc_url=None)
     register_error_handlers(app)
+
+    # Added last runs first: headers wrap everything, including CORS preflights and 413s.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=get_settings().cors_origin_list,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+        allow_credentials=False,  # tokens travel in a header, never in cookies
+        max_age=600,
+    )
+    app.add_middleware(BodySizeLimitMiddleware)
+    app.add_middleware(SecurityHeadersMiddleware)
 
     health = APIRouter(tags=["health"])
 
