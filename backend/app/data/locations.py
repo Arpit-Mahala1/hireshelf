@@ -1,7 +1,7 @@
 """Cities used for job and candidate locations: (city, region, country)."""
 
+# fmt: off
 LOCATIONS: tuple[tuple[str, str, str], ...] = (
-    # India
     ("Bengaluru", "Karnataka", "India"),
     ("Mumbai", "Maharashtra", "India"),
     ("Pune", "Maharashtra", "India"),
@@ -28,7 +28,6 @@ LOCATIONS: tuple[tuple[str, str, str], ...] = (
     ("Mysuru", "Karnataka", "India"),
     ("Patna", "Bihar", "India"),
     ("Dehradun", "Uttarakhand", "India"),
-    # United States
     ("San Francisco", "California", "United States"),
     ("San Jose", "California", "United States"),
     ("Los Angeles", "California", "United States"),
@@ -53,7 +52,6 @@ LOCATIONS: tuple[tuple[str, str, str], ...] = (
     ("Boston", "Massachusetts", "United States"),
     ("Salt Lake City", "Utah", "United States"),
     ("Columbus", "Ohio", "United States"),
-    # United Kingdom and Ireland
     ("London", "England", "United Kingdom"),
     ("Manchester", "England", "United Kingdom"),
     ("Birmingham", "England", "United Kingdom"),
@@ -64,14 +62,12 @@ LOCATIONS: tuple[tuple[str, str, str], ...] = (
     ("Cardiff", "Wales", "United Kingdom"),
     ("Dublin", "Leinster", "Ireland"),
     ("Cork", "Munster", "Ireland"),
-    # Canada
     ("Toronto", "Ontario", "Canada"),
     ("Ottawa", "Ontario", "Canada"),
     ("Waterloo", "Ontario", "Canada"),
     ("Montreal", "Quebec", "Canada"),
     ("Vancouver", "British Columbia", "Canada"),
     ("Calgary", "Alberta", "Canada"),
-    # Europe
     ("Berlin", "Berlin", "Germany"),
     ("Munich", "Bavaria", "Germany"),
     ("Hamburg", "Hamburg", "Germany"),
@@ -92,7 +88,6 @@ LOCATIONS: tuple[tuple[str, str, str], ...] = (
     ("Prague", "Prague", "Czech Republic"),
     ("Milan", "Lombardy", "Italy"),
     ("Helsinki", "Uusimaa", "Finland"),
-    # Asia Pacific and Middle East
     ("Singapore", "Singapore", "Singapore"),
     ("Sydney", "New South Wales", "Australia"),
     ("Melbourne", "Victoria", "Australia"),
@@ -106,7 +101,6 @@ LOCATIONS: tuple[tuple[str, str, str], ...] = (
     ("Jakarta", "Jakarta", "Indonesia"),
     ("Dubai", "Dubai", "United Arab Emirates"),
     ("Tel Aviv", "Tel Aviv", "Israel"),
-    # Other
     ("Sao Paulo", "Sao Paulo", "Brazil"),
     ("Mexico City", "Mexico City", "Mexico"),
     ("Buenos Aires", "Buenos Aires", "Argentina"),
@@ -116,3 +110,4 @@ LOCATIONS: tuple[tuple[str, str, str], ...] = (
     ("Johannesburg", "Gauteng", "South Africa"),
     ("Cairo", "Cairo", "Egypt"),
 )
+# fmt: on
