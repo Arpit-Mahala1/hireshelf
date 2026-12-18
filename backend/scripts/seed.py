@@ -52,8 +52,8 @@ UNUSABLE_HASH = "!"  # never matches a password, so seeded bulk users cannot log
 REFERENCE_DATE = datetime(2026, 12, 1, tzinfo=UTC)
 CHUNK = 20_000
 
-DEMO_CANDIDATE = ("demo.candidate@hireshelf.test", "demo-candidate-2026")
-DEMO_EMPLOYER = ("demo.employer@hireshelf.test", "demo-employer-2026")
+DEMO_CANDIDATE = ("demo.candidate@example.com", "demo-candidate-2026")
+DEMO_EMPLOYER = ("demo.employer@example.com", "demo-employer-2026")
 LOADTEST_PASSWORD = "loadtest-password-2026"  # noqa: S105 - local load-test accounts only
 
 PRIORITY_CITIES = (
@@ -347,9 +347,9 @@ def seed(
                 {
                     "id": next_user,
                     "email": (
-                        f"loadtest.employer{i}@hireshelf.test"
+                        f"loadtest.employer{i}@example.com"
                         if is_load
-                        else f"hiring{i}@seed.hireshelf.test"
+                        else f"hiring{i}@seed.example.com"
                     ),
                     "password_hash": real_hash if is_load else UNUSABLE_HASH,
                     "role": "employer",
@@ -424,9 +424,9 @@ def seed(
                 {
                     "id": next_user,
                     "email": (
-                        f"loadtest.candidate{i}@hireshelf.test"
+                        f"loadtest.candidate{i}@example.com"
                         if is_load
-                        else f"candidate{i}@seed.hireshelf.test"
+                        else f"candidate{i}@seed.example.com"
                     ),
                     "password_hash": real_hash if is_load else UNUSABLE_HASH,
                     "role": "candidate",

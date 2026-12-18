@@ -54,7 +54,7 @@ describe('Login', () => {
   it('fills in the demo logins', async () => {
     renderPage(<Login />);
     await userEvent.click(screen.getByRole('button', { name: /fill in demo candidate/i }));
-    expect(screen.getByLabelText('Email')).toHaveValue('demo.candidate@hireshelf.test');
+    expect(screen.getByLabelText('Email')).toHaveValue('demo.candidate@example.com');
   });
 
   it('tells people when their session ended', () => {

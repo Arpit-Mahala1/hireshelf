@@ -42,8 +42,8 @@ def test_committed_demo_database_has_the_two_documented_logins():
                 "SELECT email, password_hash FROM users WHERE email LIKE 'demo.%'"
             ).fetchall()
         )
-    assert verify_password("demo-candidate-2026", rows["demo.candidate@hireshelf.test"])
-    assert verify_password("demo-employer-2026", rows["demo.employer@hireshelf.test"])
+    assert verify_password("demo-candidate-2026", rows["demo.candidate@example.com"])
+    assert verify_password("demo-employer-2026", rows["demo.employer@example.com"])
     with sqlite3.connect(DEMO_DB) as connection:
         real = connection.execute(
             "SELECT COUNT(*) FROM users WHERE password_hash != '!'"

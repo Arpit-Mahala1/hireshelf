@@ -11,10 +11,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const DEMO_ACCOUNTS = [
   {
     label: 'Demo candidate',
-    email: 'demo.candidate@hireshelf.test',
+    email: 'demo.candidate@example.com',
     password: 'demo-candidate-2026',
   },
-  { label: 'Demo employer', email: 'demo.employer@hireshelf.test', password: 'demo-employer-2026' },
+  { label: 'Demo employer', email: 'demo.employer@example.com', password: 'demo-employer-2026' },
 ];
 
 export function validateLogin({ email, password }) {
