@@ -8,6 +8,8 @@ const PREFERENCE = {
   either: 'Open to a job or internship',
 };
 
+const yearsLabel = (n) => `${n} ${n === 1 ? 'year' : 'years'} of experience`;
+
 export default function CandidateCard({ candidate, match }) {
   const places = candidate.locations.map((l) => l.label).join(', ');
   return (
@@ -16,8 +18,7 @@ export default function CandidateCard({ candidate, match }) {
         <div>
           <h2 className="card-title">{candidate.full_name}</h2>
           <p className="card-sub">
-            {candidate.total_experience_years} years of experience /{' '}
-            {PREFERENCE[candidate.job_type_pref]}
+            {yearsLabel(candidate.total_experience_years)} / {PREFERENCE[candidate.job_type_pref]}
             {places && ` / ${places}`}
           </p>
         </div>

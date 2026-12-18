@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { sampleMatch } from '../test/utils';
+import CandidateCard from './CandidateCard';
 import ConfirmButton from './ConfirmButton';
 import Field from './Field';
 import MatchDetails from './MatchDetails';
@@ -106,5 +107,29 @@ describe('ConfirmButton', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
     await userEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onConfirm).toHaveBeenCalledOnce();
+  });
+});
+
+describe('CandidateCard', () => {
+  const candidate = (years) => ({
+    id: 1,
+    full_name: 'Asha Verma',
+    total_experience_years: years,
+    job_type_pref: 'either',
+    skills: [],
+    locations: [],
+  });
+
+  it.each([
+    [1, '1 year of experience'],
+    [0, '0 years of experience'],
+    [4.5, '4.5 years of experience'],
+  ])('writes %s years of experience correctly', (years, text) => {
+    render(
+      <ul>
+        <CandidateCard candidate={candidate(years)} match={sampleMatch()} />
+      </ul>,
+    );
+    expect(screen.getByText(new RegExp(`^${text}`))).toBeInTheDocument();
   });
 });
