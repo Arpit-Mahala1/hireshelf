@@ -32,3 +32,4 @@ Thumbs.db
 
 # Load test output
 backend/tests/performance/results/
+frontend/.vitest/
