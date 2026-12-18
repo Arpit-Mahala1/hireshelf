@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import insert  # noqa: E402
 
 from app.core import db as db_module  # noqa: E402
+from app.core import rate_limit  # noqa: E402
 from app.core.cache import get_cache  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.data.locations import LOCATIONS  # noqa: E402
@@ -52,6 +53,7 @@ def db_path(template_db: Path, tmp_path: Path) -> Path:
 @pytest.fixture
 def engine(db_path: Path) -> Iterator:
     get_cache().clear()
+    rate_limit.reset_all()
     eng = db_module.init_engine(f"sqlite:///{db_path}")
     yield eng
     eng.dispose()
