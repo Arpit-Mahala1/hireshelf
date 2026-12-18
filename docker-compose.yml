@@ -1,0 +1,30 @@
+# Local stack: API on :8000, web app on :5173.
+#   cp .env.example .env   # then set JWT_SECRET
+#   docker compose up --build
+services:
+  backend:
+    build: ./backend
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}
+      CORS_ORIGINS: http://localhost:5173
+      TRUSTED_PROXY_COUNT: "0"
+      APP_ENV: development
+    ports:
+      - "8000:8000"
+    volumes:
+      - hireshelf-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  hireshelf-data:

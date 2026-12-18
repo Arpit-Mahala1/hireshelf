@@ -1,0 +1,24 @@
+# Render Blueprint for the API. The frontend is deployed separately on Vercel.
+services:
+  - type: web
+    name: hireshelf-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_ENV
+        value: production
+      # The Vercel URL, for example https://hireshelf.vercel.app (no trailing slash).
+      - key: CORS_ORIGINS
+        sync: false
+      # Proxies between the internet and the app. Start at 1 and check it, see docs/DEPLOYMENT.md.
+      # Too high a value lets callers spoof their IP; too low shares one limit between everyone.
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"
+      # Free-tier disk is wiped on every restart. The demo database is copied in at start-up.
+      - key: DATABASE_URL
+        value: sqlite:////data/hireshelf.db

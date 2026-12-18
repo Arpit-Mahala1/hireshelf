@@ -1,0 +1,14 @@
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+coverage.xml
+htmlcov
+tests
+locustfile.py
+requirements-dev.txt
+.env
+*.db
+!data/demo.db
