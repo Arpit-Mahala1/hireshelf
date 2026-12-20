@@ -44,11 +44,11 @@ Short records of the choices that shaped the project, in the order a reader is l
 
 **Decision.** The employer's candidate view contains name, experience, skills and locations only.
 **Why.** Contact data is the most sensitive thing on a profile, and nothing in the requirements needs it.
-**Cost.** There is no way to contact a candidate in this version.
+**Cost.** Employers can only reach candidates through messages inside the app (decision 17).
 
 ## 8. Role and revocation read from the database on every request
 
-**Decision.** The JWT carries only `sub`, `exp` and `jti`. The role comes from the user row. Logout stores the `jti` in a table, and one query checks both the user and the revocation.
+**Decision.** The JWT carries `sub`, `role`, `jti`, `iat` and `exp`. The server does not use the role claim: the role comes from the user row. Logout stores the `jti` in a table, and one query checks both the user and the revocation.
 **Why.** A forged or outdated role claim is worthless, and logout is real instead of cosmetic.
 **Cost.** A database read per authenticated request, which is cheap with a primary-key lookup. Tokens are not usable without the database.
 

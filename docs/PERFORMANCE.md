@@ -155,6 +155,10 @@ The deployed API runs the full 100,000 / 10,000 dataset on Render's free instanc
 
 The server peaked at 170 MB of memory. Requests that arrive together share that tenth of a CPU and queue behind each other.
 
+## Applications and messages
+
+These requests were added after the measurements above and were not part of the load test. On a freshly seeded 100,000 / 10,000 database, one request at a time on a laptop, listing applicants, both inboxes, my applications and the unread count each took under 10 ms. The new tables held only a few rows, so this says nothing about a large message history.
+
 ## The cache
 
 Ranked results are kept in a small in-process cache (`app/core/cache.py`):
@@ -182,7 +186,7 @@ Good fit here: the workload is mostly reads, the data fits on one disk, deployme
 Limits to know about:
 
 - **One writer at a time.** WAL allows many readers and one writer. Registrations and profile edits queue behind each other. Fine for the modest write rate of a job board, not for heavy concurrent writing.
-- **One machine.** The file cannot be shared by several servers, so you cannot scale out horizontally, and a free host's disk can disappear (the demo reinstalls its small database on every start; see [DEPLOYMENT.md](DEPLOYMENT.md)).
+- **One machine.** The file cannot be shared by several servers, so you cannot scale out horizontally, and a free host's disk can disappear (the demo reinstalls its built-in dataset on every start; see [DEPLOYMENT.md](DEPLOYMENT.md)).
 - **Ranking is CPU work in Python.** Each uncached ranking costs 150 to 400 ms of one core. Throughput scales with cores, not with the database.
 - **No text search.** Skills are matched exactly. Free-text job descriptions are stored but not searched.
 - **Row counts.** The shortlist does work in proportion to how many rows share a skill. At 100,000 candidates the busiest skills touch a large share of them. At 10 million, the same plan would take seconds.
