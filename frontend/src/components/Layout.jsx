@@ -1,8 +1,11 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useUnreadCount } from '../hooks/useUnreadCount';
 
 function Navigation() {
   const { user, signOut } = useAuth();
+  const { pathname } = useLocation();
+  const unread = useUnreadCount(user?.id, pathname);
 
   if (!user) {
     return (
@@ -18,6 +21,7 @@ function Navigation() {
       {user.role === 'candidate' ? (
         <>
           <NavLink to="/jobs">Find jobs</NavLink>
+          <NavLink to="/applications">My applications</NavLink>
           <NavLink to="/profile">My profile</NavLink>
         </>
       ) : (
@@ -28,6 +32,15 @@ function Navigation() {
           <NavLink to="/employer/jobs/new">Post a job</NavLink>
         </>
       )}
+      <NavLink to="/messages">
+        Messages{' '}
+        {unread > 0 && (
+          <span className="badge">
+            {unread}
+            <span className="visually-hidden"> unread</span>
+          </span>
+        )}
+      </NavLink>
       <span className="nav-user">{user.email}</span>
       <button type="button" className="button button-link" onClick={signOut}>
         Sign out

@@ -10,11 +10,16 @@ from app.routers.deps import (
     DbSession,
     EmployerUser,
     Paging,
+    limit_messages,
     limit_search,
 )
+from app.schemas.application import ApplicantOut, ApplicationOut, ApplyIn
 from app.schemas.common import MAX_ID, ErrorOut, Page, SkillName
+from app.schemas.conversation import MessageIn, SentOut
 from app.schemas.job import JobIn, JobOut, JobSummary, JobUpdate
 from app.schemas.match import CandidateMatch, JobDetail, JobMatch
+from app.services import applications as application_service
+from app.services import conversations as conversation_service
 from app.services import jobs as job_service
 from app.services.matching import service as matching
 
@@ -95,3 +100,39 @@ def ranked_candidates(
 ) -> Page[CandidateMatch]:
     """Candidates ranked for one of the employer's own jobs."""
     return matching.candidates_for_job(db, user, job_id, paging.page, paging.page_size)
+
+
+@router.post(
+    "/{job_id}/applications",
+    response_model=ApplicationOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_messages)],
+    responses={404: {"model": ErrorOut}, 409: {"model": ErrorOut}},
+)
+def apply_to_job(job_id: JobId, data: ApplyIn, user: CandidateUser, db: DbSession):
+    """Apply to an open job with an optional note."""
+    return application_service.apply(db, user, job_id, data.cover_note)
+
+
+@router.get("/{job_id}/applications", response_model=Page[ApplicantOut], responses=NOT_FOUND)
+def job_applicants(job_id: JobId, user: EmployerUser, db: DbSession, paging: Paging):
+    """People who applied to one of the employer's own jobs, best match first."""
+    return application_service.applicants(db, user, job_id, paging.page, paging.page_size)
+
+
+@router.post(
+    "/{job_id}/candidates/{candidate_id}/messages",
+    response_model=SentOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(limit_messages)],
+    responses=NOT_FOUND,
+)
+def contact_candidate(
+    job_id: JobId,
+    candidate_id: Annotated[int, Path(ge=1, le=MAX_ID)],
+    data: MessageIn,
+    user: EmployerUser,
+    db: DbSession,
+):
+    """Message an applicant, or a candidate who matches the job."""
+    return conversation_service.contact(db, user, job_id, candidate_id, data.body)

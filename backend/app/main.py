@@ -11,7 +11,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.middleware import BodySizeLimitMiddleware, SecurityHeadersMiddleware
-from app.routers import auth, candidates, jobs, reference
+from app.routers import applications, auth, candidates, conversations, jobs, reference
 
 logger = logging.getLogger("hireshelf")
 API_PREFIX = "/api/v1"
@@ -94,7 +94,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health)
     api = APIRouter(prefix=API_PREFIX)
-    for module in (auth, reference, candidates, jobs):
+    for module in (auth, reference, candidates, jobs, applications, conversations):
         api.include_router(module.router)
     app.include_router(api)
     return app

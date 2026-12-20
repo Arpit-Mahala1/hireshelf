@@ -17,6 +17,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [restoring, setRestoring] = useState(() => Boolean(store.read()));
   const [sessionEnded, setSessionEnded] = useState(false);
+  const [signedOut, setSignedOut] = useState(false);
 
   const clearSession = useCallback(() => {
     store.clear();
@@ -46,6 +47,7 @@ export function AuthProvider({ children }) {
     store.write(accessToken);
     setToken(accessToken);
     setSessionEnded(false);
+    setSignedOut(false);
     setUser(account);
     return account;
   }, []);
@@ -66,12 +68,13 @@ export function AuthProvider({ children }) {
     } catch {
       // Signing out locally still works if the server is unreachable.
     }
+    setSignedOut(true);
     clearSession();
   }, [clearSession]);
 
   const value = useMemo(
-    () => ({ user, restoring, sessionEnded, signIn, register, signOut }),
-    [user, restoring, sessionEnded, signIn, register, signOut],
+    () => ({ user, restoring, sessionEnded, signedOut, signIn, register, signOut }),
+    [user, restoring, sessionEnded, signedOut, signIn, register, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -10,7 +10,7 @@ const PREFERENCE = {
 
 const yearsLabel = (n) => `${n} ${n === 1 ? 'year' : 'years'} of experience`;
 
-export default function CandidateCard({ candidate, match }) {
+export default function CandidateCard({ candidate, match, children }) {
   const places = candidate.locations.map((l) => l.label).join(', ');
   return (
     <li className="card">
@@ -26,6 +26,7 @@ export default function CandidateCard({ candidate, match }) {
       </div>
       <SkillList label="Skills" skills={candidate.skills} have={match.matched_required} />
       <MatchDetails match={match} />
+      {children && <div className="card-extra">{children}</div>}
     </li>
   );
 }

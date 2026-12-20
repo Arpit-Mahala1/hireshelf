@@ -15,6 +15,9 @@ EMPLOYER_ONLY = [
     ("post", "/jobs/1/close", {}),
     ("delete", "/jobs/1", {}),
     ("get", "/jobs/1/candidates", {}),
+    ("get", "/jobs/1/applications", {}),
+    ("patch", "/applications/1", {"json": {"status": "rejected"}}),
+    ("post", "/jobs/1/candidates/1/messages", {"json": {"body": "Hi"}}),
 ]
 CANDIDATE_ONLY = [
     ("get", "/candidates/me", {}),
@@ -22,6 +25,9 @@ CANDIDATE_ONLY = [
     ("patch", "/candidates/me", {"json": {"full_name": "Sam Lee"}}),
     ("delete", "/candidates/me", {}),
     ("get", "/jobs/search", {}),
+    ("post", "/jobs/1/applications", {"json": {}}),
+    ("get", "/applications/mine", {}),
+    ("post", "/applications/1/withdraw", {}),
 ]
 ANY_SIGNED_IN = [
     ("get", "/auth/me", {}),
@@ -29,6 +35,11 @@ ANY_SIGNED_IN = [
     ("get", "/locations", {}),
     ("get", "/jobs/1", {}),
     ("post", "/auth/logout", {}),
+    ("get", "/conversations", {}),
+    ("get", "/conversations/unread-count", {}),
+    ("get", "/conversations/1", {}),
+    ("post", "/conversations/1/messages", {"json": {"body": "Hi"}}),
+    ("post", "/conversations/1/read", {}),
 ]
 
 

@@ -97,3 +97,21 @@ Short records of the choices that shaped the project, in the order a reader is l
 **Decision.** No keep-alive monitor is configured, and none is recommended by default.
 **Why.** Render's free web services spin down after 15 minutes without traffic, and a ping every few minutes would keep one awake. Render's pages do not endorse that, and its staff have discouraged it in community threads. A running free service also uses its monthly free instance hours. A ping would not save data either: restarts and redeploys still reset the disk. The front end instead shows a "server is waking up" message and retries `/health` until the server answers.
 **If wanted.** Check Render's current terms first, then point a monitor at `/health` at an interval under 15 minutes.
+
+## 17. Messages inside the app, not email
+
+**Decision.** Employers contact candidates through messages stored in the app. Candidates see them when signed in and reply there.
+**Why.** It keeps email addresses private (decision 7), needs no email provider, key or verified domain, and works on the free hosting.
+**Cost.** Nobody is notified outside the app, so a candidate who does not sign in never sees the message. Email notifications would be the next step, and need verified addresses first.
+
+## 18. Polling, not WebSockets
+
+**Decision.** An open conversation reloads every 15 seconds and the unread count once a minute, while the tab is visible.
+**Why.** It is a few lines on top of the existing API and works through any proxy. A free instance that sleeps cannot hold connections open anyway.
+**Cost.** A reply can take up to 15 seconds to appear, and idle open tabs still make requests.
+
+## 19. Only employers start conversations
+
+**Decision.** A candidate can apply with a note and reply to messages, but cannot open a conversation. An employer can open one only with an applicant or a candidate who has a required skill of the job.
+**Why.** It limits unwanted messages in both directions without needing moderation tools.
+**Cost.** A candidate cannot ask a question before applying, beyond the note.

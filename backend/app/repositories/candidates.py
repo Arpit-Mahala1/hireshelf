@@ -14,6 +14,18 @@ def get_by_user_id(db: Session, user_id: int) -> CandidateProfile | None:
     return db.execute(stmt).scalar_one_or_none()
 
 
+def id_for_user(db: Session, user_id: int) -> int | None:
+    stmt = select(CandidateProfile.id).where(CandidateProfile.user_id == user_id)
+    return db.execute(stmt).scalar_one_or_none()
+
+
+def shares_required_skill(db: Session, candidate_id: int, skill_ids: frozenset[int]) -> bool:
+    stmt = select(CandidateSkill.skill_id).where(
+        CandidateSkill.candidate_id == candidate_id, CandidateSkill.skill_id.in_(skill_ids)
+    )
+    return db.execute(stmt.limit(1)).first() is not None
+
+
 def save(
     db: Session,
     user_id: int,

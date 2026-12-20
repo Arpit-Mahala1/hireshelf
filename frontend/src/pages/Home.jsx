@@ -32,6 +32,13 @@ export default function Home() {
         </p>
       )}
 
+      <h2>Applying and getting in touch</h2>
+      <p>
+        Candidates apply from the job page and follow the status of each application. Employers
+        shortlist applicants and send messages inside Hireshelf, so nobody has to share an email
+        address.
+      </p>
+
       <h2>How the score works</h2>
       <p>The score is a weighted total out of 100:</p>
       <ul className="plain-list">

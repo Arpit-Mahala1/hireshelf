@@ -1,6 +1,7 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { jobs } from '../api/endpoints';
 import CandidateCard from '../components/CandidateCard';
+import ContactCandidate from '../components/ContactCandidate';
 import { EmptyState, ErrorState, Loading } from '../components/Feedback';
 import { jobMeta } from '../components/JobCard';
 import Pagination from '../components/Pagination';
@@ -56,7 +57,15 @@ export default function RankedCandidates() {
             </p>
             <ul className="cards">
               {ranked.data.items.map(({ candidate, match }) => (
-                <CandidateCard key={candidate.id} candidate={candidate} match={match} />
+                <CandidateCard key={candidate.id} candidate={candidate} match={match}>
+                  {job.data.job.status === 'open' && (
+                    <ContactCandidate
+                      jobId={id}
+                      candidateId={candidate.id}
+                      name={candidate.full_name}
+                    />
+                  )}
+                </CandidateCard>
               ))}
             </ul>
             <Pagination

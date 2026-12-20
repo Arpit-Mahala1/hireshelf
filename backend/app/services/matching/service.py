@@ -12,6 +12,7 @@ from app.core.cache import get_cache
 from app.core.config import get_settings
 from app.core.errors import NotFound, Unprocessable
 from app.models import Job, User
+from app.repositories import applications as application_repo
 from app.repositories import candidates as candidate_repo
 from app.repositories import jobs as job_repo
 from app.repositories import shortlists
@@ -19,7 +20,7 @@ from app.repositories.reference import get_catalog
 from app.repositories.rows import CandidateRow, JobRow
 from app.repositories.shortlists import JobFilters, SearcherTraits
 from app.schemas.common import Page
-from app.schemas.match import CandidateMatch, JobDetail, JobMatch
+from app.schemas.match import ApplicationState, CandidateMatch, JobDetail, JobMatch
 from app.services import candidates as candidate_service
 from app.services import jobs as job_service
 from app.services import mappers
@@ -156,4 +157,6 @@ def job_detail(db: Session, user: User, job_id: int) -> JobDetail:
             detail.match = mappers.match_out(
                 score_match(job_profile, view), job_profile, view, catalog
             )
+            if found := application_repo.state_for(db, job_id, profile.id):
+                detail.application = ApplicationState(**found)
     return detail

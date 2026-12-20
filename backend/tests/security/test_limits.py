@@ -143,3 +143,18 @@ def test_ranking_endpoint_is_rate_limited(client, limits_on):
     job = make_job(employer)
     codes = [employer.get(f"{API}/jobs/{job['id']}/candidates").status_code for _ in range(6)]
     assert codes[-1] == 429
+
+
+def test_applying_and_messaging_are_limited_per_user(client, limits_on):
+    limits_on.auth_rate_limit = "50/minute"
+    employer = register(client, "employer")
+    job = make_job(employer)
+    candidate = make_candidate(client)
+    profile_id = candidate.get("/api/v1/candidates/me").json()["id"]
+    url = f"/api/v1/jobs/{job['id']}/candidates/{profile_id}/messages"
+
+    sent = [employer.post(url, json={"body": "Hi"}).status_code for _ in range(4)]
+    assert sent == [201, 201, 201, 429]
+    # The candidate has a separate allowance.
+    applied = candidate.post(f"/api/v1/jobs/{job['id']}/applications", json={})
+    assert applied.status_code == 201

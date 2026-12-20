@@ -34,5 +34,6 @@ def limits_on(client, monkeypatch):
     monkeypatch.setattr(settings, "rate_limit_enabled", True)
     monkeypatch.setattr(settings, "auth_rate_limit", "5/minute")
     monkeypatch.setattr(settings, "search_rate_limit", "4/minute")
+    monkeypatch.setattr(settings, "message_rate_limit", "3/minute")
     monkeypatch.setattr(settings, "login_failures_per_account", 3)
     return settings

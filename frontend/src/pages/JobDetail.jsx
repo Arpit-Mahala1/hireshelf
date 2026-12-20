@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { jobs } from '../api/endpoints';
+import ApplyPanel from '../components/ApplyPanel';
 import { ErrorState, Loading } from '../components/Feedback';
 import { jobMeta } from '../components/JobCard';
 import MatchDetails from '../components/MatchDetails';
@@ -27,7 +28,7 @@ export default function JobDetail() {
   }
   if (error) return <ErrorState error={error} onRetry={reload} />;
 
-  const { job, match } = data;
+  const { job, match, application } = data;
   return (
     <article className="prose wide">
       <p>
@@ -43,6 +44,15 @@ export default function JobDetail() {
           <ScoreBar score={match.score} />
           <MatchDetails match={match} />
         </section>
+      )}
+      {user?.role === 'candidate' && (
+        <ApplyPanel
+          key={job.id}
+          job={job}
+          application={application}
+          hasProfile={Boolean(match)}
+          onChange={reload}
+        />
       )}
       <h2>About the role</h2>
       <p className="description">{job.description}</p>

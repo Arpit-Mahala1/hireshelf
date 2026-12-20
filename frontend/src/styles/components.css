@@ -598,3 +598,63 @@ input:disabled {
     display: none;
   }
 }
+
+/* Applications and messages */
+.panel-title {
+  font-size: var(--text-lg);
+  margin-top: 0;
+}
+.card-extra {
+  margin: var(--space-3) 0 0;
+}
+.quote {
+  border-left: 3px solid var(--border-strong);
+  padding-left: var(--space-3);
+}
+.badge {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 0.4rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--bg);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.preview {
+  margin: var(--space-2) 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.thread {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+  padding: 0;
+}
+.bubble {
+  align-self: flex-start;
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.bubble-mine {
+  align-self: flex-end;
+  background: var(--accent-tint);
+  border-color: var(--accent);
+}
+.bubble p {
+  margin: 0;
+}
+.bubble-meta {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.message-form {
+  width: 100%;
+}

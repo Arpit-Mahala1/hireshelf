@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     auth_rate_limit: str = "10/minute"
     search_rate_limit: str = "60/minute"
+    message_rate_limit: str = "20/minute"  # applications and messages, per user
     login_failures_per_account: int = 8
     login_lockout_seconds: int = 900
 

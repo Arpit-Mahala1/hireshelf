@@ -21,7 +21,7 @@ from pathlib import Path
 os.environ.setdefault("JWT_SECRET", "seed-script-never-signs-tokens-0123456789")
 
 from alembic.config import Config  # noqa: E402
-from sqlalchemy import Engine, insert, select, text  # noqa: E402
+from sqlalchemy import Engine, func, insert, select, text  # noqa: E402
 
 from alembic import command  # noqa: E402
 from app.core.db import make_engine  # noqa: E402
@@ -43,12 +43,15 @@ from app.data.seed_profiles import (  # noqa: E402
 )
 from app.data.skills import SKILL_GROUPS  # noqa: E402
 from app.models import (  # noqa: E402
+    Application,
     CandidateLocation,
     CandidateProfile,
     CandidateSkill,
+    Conversation,
     Job,
     JobSkill,
     Location,
+    Message,
     Skill,
     User,
 )
@@ -308,6 +311,67 @@ def build_demo(gen: Generator, next_user_id: int, next_job_id: int):
     return users, jobs, links, profile, skills, bengaluru
 
 
+def add_demo_activity(conn, skill_ids: dict[str, int]) -> None:
+    """A few applications and one unread message, so the new screens are not empty.
+
+    The demo candidate has applied to the internship (job 4). Job 1 is left for them to
+    apply to during a demo, and already has three generated applicants.
+    """
+    demo_candidate, demo_job, intern_job = 1, 1, 4
+    required = [skill_ids[name] for name in ("Python", "React", "SQL")]
+    applicants = conn.execute(
+        select(CandidateSkill.candidate_id)
+        .where(CandidateSkill.skill_id.in_(required), CandidateSkill.candidate_id != demo_candidate)
+        .group_by(CandidateSkill.candidate_id)
+        .having(func.count() >= 2)
+        .order_by(CandidateSkill.candidate_id)
+        .limit(3)
+    ).scalars()
+    notes = (
+        "I have built two React projects with a Python API and would like to hear more.",
+        "Available to start next month. Happy to share sample work.",
+        "",
+    )
+    rows = [
+        {
+            "job_id": demo_job,
+            "candidate_id": candidate_id,
+            "status": "applied",
+            "cover_note": note,
+            "created_at": REFERENCE_DATE - timedelta(hours=offset),
+            "updated_at": REFERENCE_DATE - timedelta(hours=offset),
+        }
+        for offset, (candidate_id, note) in enumerate(zip(applicants, notes, strict=False), 1)
+    ]
+    rows.append(
+        {
+            "job_id": intern_job,
+            "candidate_id": demo_candidate,
+            "status": "shortlisted",
+            "cover_note": "I use Python and Git in my own projects and want to learn on a team.",
+            "created_at": REFERENCE_DATE - timedelta(days=1),
+            "updated_at": REFERENCE_DATE,
+        }
+    )
+    bulk_insert(conn, Application, rows)
+    conversation_id = conn.execute(
+        insert(Conversation).values(
+            job_id=intern_job,
+            candidate_id=demo_candidate,
+            created_at=REFERENCE_DATE,
+            last_message_at=REFERENCE_DATE,
+        )
+    ).inserted_primary_key[0]
+    conn.execute(
+        insert(Message).values(
+            conversation_id=conversation_id,
+            sender_role="employer",
+            body="Hi Asha, we liked your application. Are you free for a short call this week?",
+            created_at=REFERENCE_DATE,
+        )
+    )
+
+
 def seed(
     engine: Engine,
     candidates: int,
@@ -471,6 +535,8 @@ def seed(
         bulk_insert(conn, CandidateSkill, skill_rows)
         bulk_insert(conn, CandidateLocation, location_rows)
         print(f"  candidates: {len(profile_rows):,} ({len(skill_rows):,} skill links)")
+        if demo:
+            add_demo_activity(conn, skill_ids)
 
     with engine.connect() as conn:
         conn.execute(text("ANALYZE"))  # gives the query planner real row counts

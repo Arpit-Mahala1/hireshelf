@@ -49,6 +49,11 @@ erDiagram
     skills ||--o{ job_skills : ""
     locations ||--o{ candidate_locations : ""
     locations ||--o{ jobs : "located in"
+    jobs ||--o{ applications : receives
+    candidate_profiles ||--o{ applications : sends
+    jobs ||--o{ conversations : "is about"
+    candidate_profiles ||--o{ conversations : "takes part"
+    conversations ||--o{ messages : holds
 
     users {
         int id PK
@@ -102,6 +107,26 @@ erDiagram
         string jti PK
         datetime expires_at
     }
+    applications {
+        int id PK
+        int job_id FK
+        int candidate_id FK
+        string status "applied, shortlisted, rejected or withdrawn"
+        text cover_note
+    }
+    conversations {
+        int id PK
+        int job_id FK
+        int candidate_id FK
+        datetime last_message_at
+    }
+    messages {
+        int id PK
+        int conversation_id FK
+        string sender_role "candidate or employer"
+        text body
+        datetime read_at "null until read"
+    }
 ```
 
 Skills are rows in their own table, linked through `candidate_skills` and `job_skills`, rather than a comma-separated or JSON column. That is what makes "find every job that needs any of these skills" an index lookup instead of a table scan. Three indexes carry the search:
@@ -111,6 +136,8 @@ Skills are rows in their own table, linked through `candidate_skills` and `job_s
 | `ix_job_skills_skill_job_required (skill_id, job_id, is_required)` | Skill to jobs, a candidate searching. Covering, so the job rows are not read to count matches. |
 | `ix_candidate_skills_skill_candidate (skill_id, candidate_id)` | Skill to candidates, an employer ranking. |
 | `ix_jobs_status_type_location (status, job_type, location_id)` | The non-skill filters. |
+
+Applications and conversations are each unique per `(job_id, candidate_id)`, which also serves the lookups by job, and each has an index on `candidate_id` with its sort column for the candidate's own lists. Messages are indexed by `(conversation_id, id)`. Deleting a job or a profile removes its applications and conversations.
 
 The composite primary keys `(job_id, skill_id)` and `(candidate_id, skill_id)` cover the opposite direction: loading one record's skills. `jobs.required_count` and `jobs.nice_count` are copied onto the job row when it is saved so the shortlist query can compute "fraction of required skills matched" without counting rows per job.
 
@@ -165,6 +192,10 @@ Creating, editing, closing or deleting a job, and saving or deleting a profile, 
 | Profile saved or deleted | that candidate's cached job searches, and all cached candidate rankings |
 
 The cache lives inside one server process. With a single worker (the deployed setup) a change shows up in the next request. With several workers, each has its own cache and only the worker that handled the write is cleared, so the others can serve results up to the cache lifetime (60 seconds) old. That trade-off is discussed in [PERFORMANCE.md](PERFORMANCE.md#the-cache).
+
+## Applications and messages
+
+Neither is cached: they change at any moment and the volumes are small. An employer's applicant list scores the newest 1,000 applications with the same pure scoring function as the ranking. The inbox is one query whatever its length. The web app has no push channel: an open conversation reloads every 15 seconds and the unread count once a minute, only while the tab is visible.
 
 ## Frontend
 

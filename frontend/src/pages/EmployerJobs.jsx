@@ -7,10 +7,9 @@ import { JOB_TYPE_LABEL } from '../components/JobCard';
 import Pagination from '../components/Pagination';
 import { useAsync } from '../hooks/useAsync';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { formatDate } from '../utils/format';
 
 const PAGE_SIZE = 15;
-const formatDate = (iso) =>
-  new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 
 export default function EmployerJobs() {
   usePageTitle('My jobs');
@@ -85,6 +84,9 @@ export default function EmployerJobs() {
                       <div className="row-actions">
                         <Link className="button" to={`/employer/jobs/${job.id}/candidates`}>
                           Candidates
+                        </Link>
+                        <Link className="button" to={`/employer/jobs/${job.id}/applicants`}>
+                          Applicants
                         </Link>
                         <Link className="button" to={`/employer/jobs/${job.id}/edit`}>
                           Edit

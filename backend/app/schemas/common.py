@@ -10,7 +10,7 @@ SKILL_NAME_PATTERN = r"^[A-Za-z0-9.][A-Za-z0-9 .+#/&()\-]{0,59}$"
 MAX_ID = 2**31 - 1
 
 
-def _no_control_chars(value: str) -> str:
+def no_control_chars(value: str) -> str:
     if CONTROL_CHARS.search(value):
         raise ValueError("must not contain control characters")
     return value
@@ -27,7 +27,7 @@ def text(min_length: int, max_length: int):
     return Annotated[
         str,
         StringConstraints(strip_whitespace=True, min_length=min_length, max_length=max_length),
-        AfterValidator(_no_control_chars),
+        AfterValidator(no_control_chars),
     ]
 
 

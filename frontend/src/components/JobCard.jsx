@@ -30,6 +30,11 @@ export default function JobCard({ job, match }) {
         have={match.matched_required}
       />
       <MatchDetails match={match} />
+      <p className="card-extra">
+        <Link className="button" to={`/jobs/${job.id}`}>
+          View and apply
+        </Link>
+      </p>
     </li>
   );
 }

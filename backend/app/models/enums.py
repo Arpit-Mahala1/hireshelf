@@ -22,6 +22,13 @@ class JobStatus(StrEnum):
     CLOSED = "closed"
 
 
+class ApplicationStatus(StrEnum):
+    APPLIED = "applied"
+    SHORTLISTED = "shortlisted"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"
+
+
 def check_in(column: str, enum_cls: type[StrEnum]) -> str:
     """SQL text for a CHECK constraint restricting a column to an enum's values."""
     values = ", ".join(f"'{member.value}'" for member in enum_cls)

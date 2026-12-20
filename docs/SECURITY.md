@@ -8,6 +8,7 @@ What is worth protecting:
 
 - account credentials, and the ability to act as a user;
 - candidate profiles (names, experience, skills, locations);
+- applications and private messages;
 - employers' job data, and the rule that only the owner may change it;
 - availability of the service, which runs on one small server.
 
@@ -39,6 +40,8 @@ Out of scope: a compromised host or deployment account, a malicious dependency t
 | **Clickjacking, sniffing, referrer leaks** | Response headers on every reply from the API: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`, and `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`. `Strict-Transport-Security` is added in production. The `Server` header is removed. | `core/middleware.py` | `test_headers_and_errors.py` |
 | **Spoofed client IP to dodge rate limits** | `X-Forwarded-For` is trusted only for the number of proxies set in `TRUSTED_PROXY_COUNT`, and the address is taken from the right-hand side of the header, where the trusted proxy wrote it. Anything the client put further left is ignored. With the default of 0 the header is ignored completely. | `core/rate_limit.py` | `test_spoofed_forwarded_header_cannot_evade_the_limit_without_a_proxy`, `test_behind_a_proxy_each_real_client_gets_its_own_limit` |
 | **Vulnerable dependencies** | CI runs `pip-audit` and `npm audit` on every push. Versions are pinned. | `.github/workflows/ci.yml` | CI |
+| **Reading someone else's application or messages** | Every lookup is filtered by the caller's own profile or own jobs; anything else is a 404. | `services/applications.py`, `services/conversations.py` | `test_other_people_cannot_touch_an_application`, `test_outsiders_cannot_see_or_join_a_conversation` |
+| **Message spam by an employer** | A conversation can start only with someone who applied or has a required skill of the job, so accounts cannot be messaged by counting up ids. Applying and messaging are limited to 20 a minute per user. Candidates cannot start conversations. | `services/conversations.py` | `test_only_people_who_match_or_applied_can_be_contacted`, `test_applying_and_messaging_are_limited_per_user` |
 | **Secrets in the repository** | `.env` is git-ignored; only `.env.example` with placeholders is committed. The seed script contains only the public demo and load-test logins. | `.gitignore` | |
 
 ### Frontend response headers
@@ -80,7 +83,7 @@ An `HttpOnly` cookie is the better answer to XSS, but it adds CSRF protection, `
 
 **Not found instead of forbidden.** Returning 404 for a job owned by someone else avoids confirming that it exists. The cost is that the client cannot tell "not yours" from "gone".
 
-**No contact data for employers.** Employers see names, skills and locations but not email addresses. There is no way to contact a candidate in this version. That is a product limit taken in exchange for not exposing addresses.
+**No contact data for employers.** Employers see names, skills and locations but not email addresses. They reach candidates through in-app messages instead. The cost is that a candidate only learns of a message when they next sign in.
 
 ## What is not covered
 
@@ -93,6 +96,7 @@ Stated plainly so nobody assumes otherwise:
 - **Data at rest is not encrypted.** The SQLite file is plain. The host's disk is the protection boundary.
 - **TLS is terminated by the host.** The app sends HSTS in production but does not manage certificates.
 - **`TRUSTED_PROXY_COUNT` must be correct.** Too high lets a caller choose their own IP for rate limiting; too low makes everyone share the proxy's address. Verify it after deploying ([DEPLOYMENT.md](DEPLOYMENT.md)).
+- **No blocking, reporting or moderation of messages.** A candidate cannot block an employer. A real service would need this before opening registration to the public.
 - **No audit log** of who changed what, and no alerting.
 - **No automated penetration test.** The tests above are written by the author from the threat list. They cover the listed classes of attack, not every possible one. Treat them as a regression suite, not as proof of absence.
 

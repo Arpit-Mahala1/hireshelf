@@ -31,13 +31,26 @@ The live site holds 100,000 generated candidates and 10,000 generated jobs; the 
 - **Employers** create, edit, close and delete jobs: title, company, description, required and nice-to-have skills, experience range, location, type and a remote flag.
 - **Candidates search jobs** by skills, location, type and experience. Results are ranked by match score and paginated.
 - **Employers see ranked candidates** for each of their jobs, paginated.
+- **Candidates apply** to a job with an optional note, follow the status of each application and can withdraw it.
+- **Employers review applicants** ranked by match score, and shortlist or reject them.
+- **Employers contact candidates** with in-app messages: applicants, or anyone who has one of the job's required skills. Candidates reply in the app. Neither side sees the other's email address.
 - Every result carries the score, a per-component breakdown, plain-English reasons and the missing skills. The scoring rules are in [docs/MATCHING.md](docs/MATCHING.md).
+
+## Try applying and messaging
+
+1. Sign in as the demo candidate. **Messages** shows one unread note from the employer. Open a job such as *Junior Full Stack Developer* and choose **Apply for this job**.
+2. Sign out and sign in as the demo employer. In **My jobs**, open **Applicants** for that job, shortlist the new applicant and send a message.
+3. Sign back in as the candidate to see the new status and reply.
 
 ## Screenshots
 
 | Employer: ranked candidates | Candidate: profile |
 |---|---|
 | ![Ranked candidates for a job](docs/screenshots/ranked-candidates.png) | ![Candidate profile form](docs/screenshots/profile.png) |
+
+| Employer: applicants | Messages |
+|---|---|
+| ![Applicants ranked by score](docs/screenshots/applicants.png) | ![A conversation between employer and candidate](docs/screenshots/messages.png) |
 
 More in [docs/screenshots](docs/screenshots), including the [phone layout](docs/screenshots/job-search-mobile.png) and the [load test run](docs/screenshots/load-test.png).
 
@@ -94,6 +107,7 @@ Backend (`backend/.env` locally, the host's dashboard when deployed):
 | `APP_ENV` | `development` | `production` turns on HSTS. |
 | `AUTH_RATE_LIMIT` | `10/minute` | Login and register, per client IP. |
 | `SEARCH_RATE_LIMIT` | `60/minute` | Job search and candidate ranking, per user. |
+| `MESSAGE_RATE_LIMIT` | `20/minute` | Applying and sending messages, per user. |
 | `LOGIN_FAILURES_PER_ACCOUNT` | `8` | Wrong passwords before an account locks. |
 | `LOGIN_LOCKOUT_SECONDS` | `900` | How long the lock lasts. |
 | `CACHE_TTL_SECONDS` | `60` | Lifetime of cached search and ranking results. |
@@ -108,11 +122,11 @@ Frontend (`frontend/.env`, set at build time):
 
 ```bash
 cd backend
-pytest --cov=app                  # 266 tests, coverage gate at 80% (currently 99%)
+pytest --cov=app                  # 312 tests, coverage gate at 80% (currently 99%)
 ruff check . && black --check .
 
 cd frontend
-npm test                          # 74 tests
+npm test                          # 95 tests
 npm run lint && npm run format:check
 ```
 

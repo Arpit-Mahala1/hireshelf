@@ -82,3 +82,8 @@ Paging = Annotated[PageParams, Depends(page_params)]
 def limit_search(user: Annotated[User, Depends(current_user)]) -> None:
     """Dependency for the ranking endpoints: limited per signed-in user."""
     enforce("search", str(user.id), get_settings().search_rate_limit)
+
+
+def limit_messages(user: Annotated[User, Depends(current_user)]) -> None:
+    """Dependency for applying and messaging, so one account cannot flood others."""
+    enforce("message", str(user.id), get_settings().message_rate_limit)

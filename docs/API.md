@@ -29,7 +29,7 @@ Base path: `/api/v1`. All bodies are JSON. The server generates an OpenAPI descr
 | 404 | `not_found` | No such resource, or it is not yours. |
 | 404 | `profile_required` | A candidate action that needs a profile, before one exists. |
 | 405 | `method_not_allowed` | Wrong HTTP method. |
-| 409 | `conflict` | Email already registered. |
+| 409 | `conflict` | Email already registered; already applied; the application can no longer change. |
 | 413 | `payload_too_large` | Request body over 100 KB. |
 | 422 | `validation_error` | Invalid input. `fields` names each problem. Input values are never echoed back. |
 | 429 | `rate_limited` | Too many requests or a locked account. Check the `Retry-After` header (seconds). |
@@ -71,7 +71,7 @@ Base path: `/api/v1`. All bodies are JSON. The server generates an OpenAPI descr
 
 **Limits.** Request bodies are capped at 100 KB. Passwords are 10 to 128 characters. Skills come from a fixed list (`GET /skills`) and are sent by name; unknown names are rejected. Other length limits are in the OpenAPI schema.
 
-**Rate limits** (per minute, defaults): sign in and register 10 per client IP; job search and candidate ranking 60 per user. An account locks for 15 minutes after 8 wrong passwords.
+**Rate limits** (per minute, defaults): sign in and register 10 per client IP; job search and candidate ranking 60 per user; applying and sending messages 20 per user. An account locks for 15 minutes after 8 wrong passwords.
 
 ## Health
 
@@ -142,13 +142,16 @@ One profile per candidate.
 | Method and path | Role | Description |
 |---|---|---|
 | `GET /jobs/search` | candidate | Open jobs ranked for the caller. See below. |
-| `GET /jobs/{id}` | any | One job. Candidates with a profile also get their `match`. Closed jobs are visible to their owner only. |
+| `GET /jobs/{id}` | any | One job. Candidates with a profile also get their `match`, and their `application` if they have applied. Closed jobs are visible to their owner only. |
 | `GET /jobs/mine` | employer | The caller's own jobs, open and closed, newest first. |
 | `POST /jobs` | employer | Create a job. `201`. |
 | `PATCH /jobs/{id}` | employer | Change fields of an own job; the result is validated as a whole. |
 | `POST /jobs/{id}/close` | employer | Mark an own job closed. It stops appearing in searches. |
 | `DELETE /jobs/{id}` | employer | Delete an own job. `204`. |
 | `GET /jobs/{id}/candidates` | employer | Candidates ranked for an own job. |
+| `POST /jobs/{id}/applications` | candidate | Apply. See below. |
+| `GET /jobs/{id}/applications` | employer | Applicants to an own job, best match first. |
+| `POST /jobs/{id}/candidates/{candidate_id}/messages` | employer | Contact a candidate. |
 
 Creating a job:
 
@@ -194,6 +197,31 @@ Each item is `{ "job": {...}, "match": {...} }`.
 ### Ranked candidates
 
 `GET /jobs/{id}/candidates` returns items shaped `{ "candidate": {...}, "match": {...} }`. A candidate is shown as `id`, `full_name`, `total_experience_years`, `job_type_pref`, `skills` (with years) and `locations`. **Email addresses and other contact data are never included.**
+
+## Applications
+
+| Method and path | Role | Description |
+|---|---|---|
+| `POST /jobs/{id}/applications` | candidate | Body `{cover_note?}` (up to 2,000 characters). `201`. `409` if already applied, `404` if the job is closed, `422` without a profile. |
+| `GET /applications/mine` | candidate | The caller's applications, newest first. |
+| `POST /applications/{id}/withdraw` | candidate | Withdraw an own application. |
+| `PATCH /applications/{id}` | employer | Body `{status}`: `shortlisted` or `rejected`, for an own job. |
+| `GET /jobs/{id}/applications` | employer | Items with the candidate, their `match`, the note and the status. |
+
+Status moves from `applied` to `shortlisted` or `rejected` (the employer's choice, which can be changed), or to `withdrawn` (the candidate's). A withdrawn application can be sent again. A rejected one cannot be withdrawn, so the decision cannot be reset. Withdrawn applications are left out of the employer's list.
+
+## Messages
+
+| Method and path | Role | Description |
+|---|---|---|
+| `POST /jobs/{id}/candidates/{candidate_id}/messages` | employer | Body `{body}` (1 to 2,000 characters). Starts the conversation, or adds to it. `201` with `conversation_id`. |
+| `GET /conversations` | any | The caller's conversations, most recent first, with a preview and unread count. |
+| `GET /conversations/unread-count` | any | `{"unread": n}`. |
+| `GET /conversations/{id}` | participant | The last 200 messages. `mine` marks the caller's own. |
+| `POST /conversations/{id}/messages` | participant | Reply. |
+| `POST /conversations/{id}/read` | participant | Mark the other side's messages read. `204`. |
+
+Only an employer can start a conversation, and only with a candidate who applied to that job or has at least one of its required skills. New conversations cannot be started on a closed job; existing ones carry on. Anyone outside a conversation gets `404`.
 
 ## Versioning
 

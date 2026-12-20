@@ -2,8 +2,8 @@
 
 | Suite | Tool | Tests | Coverage |
 |---|---|---|---|
-| Backend | pytest | 266 | 99% of `app/` (CI fails under 80%) |
-| Frontend | Vitest and React Testing Library | 74 | 83% of statements |
+| Backend | pytest | 312 | 99% of `app/` (CI fails under 80%) |
+| Frontend | Vitest and React Testing Library | 95 | 85% of statements |
 | Load | Locust | scenario, not pass/fail | see [PERFORMANCE.md](PERFORMANCE.md) |
 
 Run everything the way CI does:
@@ -54,6 +54,8 @@ One file per area, exercising every endpoint with valid input, invalid input, wr
 | `test_search.py` | job search by skills, filters, pagination, empty results, the `truncated` flag |
 | `test_ranking.py` | ranked candidates for a job, paging, ordering, no contact data |
 | `test_reference.py` | skill and location lookup |
+| `test_applications.py` | apply, withdraw, apply again, shortlist and reject, ranking of applicants, ownership, cascading deletes |
+| `test_messages.py` | contact, reply, unread counts, who may be contacted, outsiders, closed jobs, no email in any response |
 | `test_migrations.py` | the Alembic migration produces exactly the schema the models describe |
 | `test_prepare_db.py` | the start-up step installs the demo database, leaves an existing one alone, and the committed demo database has the two documented logins |
 | `test_query_counts.py` | statement counts per endpoint stay within budget and do not grow with page size (the N+1 guard), and a repeated search hits the cache |
@@ -74,7 +76,7 @@ Written from the threat list in [SECURITY.md](SECURITY.md), one test per row whe
 - **Authentication:** missing and malformed headers, tampered signature, swapped payload, wrong key, `alg: none`, expired token, no expiry, deleted user, non-numeric subject, forged role claim, logged-out token, hash format, over-long passwords, identical login errors, refusal to start without a strong secret.
 - **Authorization:** every endpoint rejects anonymous callers; each role is refused on the other role's endpoints; employers cannot read, change, close or delete each other's jobs; missing and not-owned jobs look the same; no endpoint exposes a profile by id; mass assignment is blocked; employers never see contact data.
 - **Injection and XSS:** SQL payloads in every kind of input; hostile text is rejected where a strict format exists and stored and returned verbatim, never executed, where free text is allowed; script payloads come back as JSON, never HTML; validation errors do not reflect input.
-- **Limits and abuse:** oversized and chunked bodies, field limits, page size cap, rate limits on sign-in, register, search and ranking, account lockout and its reset, spoofed `X-Forwarded-For` with and without a trusted proxy.
+- **Limits and abuse:** oversized and chunked bodies, field limits, page size cap, rate limits on sign-in, register, search, ranking, applying and messaging, account lockout and its reset, spoofed `X-Forwarded-For` with and without a trusted proxy.
 - **Headers and errors:** security headers on every response, HSTS in production, the looser policy only on the docs page, CORS allow and refuse, generic 500 body, standard validation shape, no secrets in the OpenAPI document.
 
 ## Frontend
@@ -87,6 +89,7 @@ Written from the threat list in [SECURITY.md](SECURITY.md), one test per row whe
 | `components/*.test.jsx` | score bar and its accessible meter role, match details, pagination, form fields, confirm button, candidate card, skill picker, the server wake-up gate, protected routes |
 | `pages/auth.test.jsx` | login and register validation, server messages, redirect to the right home page, demo logins, rate-limit and session-ended messages |
 | `pages/data-pages.test.jsx` | job search, job detail, employer job list, job form, ranked candidates and profile: loading, empty and error states, retry, paging |
+| `pages/engagement.test.jsx` | applying from the job page, my applications, the applicants page, contacting a candidate, the inbox and conversation, the unread badge, where sign-in returns to |
 | `security.test.js` | the source contains no `dangerouslySetInnerHTML`, `eval` or `localStorage` |
 
 Tests query by role and accessible name, as a user or a screen reader would, instead of by CSS class.
@@ -95,6 +98,6 @@ Tests query by role and accessible name, as a user or a screen reader would, ins
 
 - **End-to-end browser tests are not part of the suite.** The full flow was exercised by hand in a real browser against a local server and a production build with the strict CSP, and screenshots in the docs come from that, but there is no automated Playwright run in CI.
 - **The Docker images are built in CI but not exercised beyond starting the API and calling `/health`.**
-- **Frontend coverage is 83%.** The gaps are mostly error branches of pages that the tests reach only on the common path.
+- **Frontend coverage is 85%.** The gaps are mostly error branches of pages that the tests reach only on the common path.
 - **Load behaviour is measured, not asserted.** Timings depend on the machine, so they are not pass/fail tests.
 - **Deployed environment.** Nothing in the suite talks to Vercel or Render. The deployment checklist in [DEPLOYMENT.md](DEPLOYMENT.md) covers what to verify by hand.
