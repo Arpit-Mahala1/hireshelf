@@ -19,6 +19,8 @@ from sqlalchemy.engine import make_url
 
 from alembic import command
 from app.core.config import get_settings
+from app.core.db import make_engine
+from app.repositories.reference import add_missing_skills
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 DEMO_DB = BACKEND_DIR / "data" / "demo.db"
@@ -44,6 +46,10 @@ def prepare(url: str, demo: Path = DEMO_DB) -> str:
     config = Config(str(BACKEND_DIR / "alembic.ini"))
     config.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
     command.upgrade(config, "head")
+    engine = make_engine(url)
+    with engine.begin() as conn:
+        add_missing_skills(conn)  # an older database gets the skills added since it was made
+    engine.dispose()
     return outcome
 
 

@@ -247,6 +247,8 @@ input:disabled {
 /* Skill pickers and tags */
 .suggestions {
   margin: var(--space-2) 0 0;
+  max-height: 18rem;
+  overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -266,6 +268,42 @@ input:disabled {
 }
 .suggestion:hover {
   background: var(--accent-tint);
+}
+.browse-toggle {
+  margin-top: var(--space-2);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.browse {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.browse-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  max-height: 16rem;
+  overflow-y: auto;
+}
+.browse-skill {
+  padding: var(--space-1) var(--space-2);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.browse-skill:hover:enabled {
+  background: var(--accent-tint);
+  border-color: var(--accent);
 }
 .chosen {
   display: flex;

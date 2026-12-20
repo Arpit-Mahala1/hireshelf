@@ -26,6 +26,7 @@ The live site holds 100,000 generated candidates and 10,000 generated jobs; the 
 ## What it does
 
 - Register and sign in as a candidate or an employer. Every endpoint checks the role.
+- Skills are picked from a list of 1,207 in 34 categories, from programming and spoken languages to healthcare and skilled trades. Type to search, or browse by category.
 - **Candidates** keep one profile: skills (with optional years each), total experience, preferred locations and a job-or-internship preference. They can edit or delete it.
 - **Employers** create, edit, close and delete jobs: title, company, description, required and nice-to-have skills, experience range, location, type and a remote flag.
 - **Candidates search jobs** by skills, location, type and experience. Results are ranked by match score and paginated.
@@ -72,7 +73,7 @@ The committed demo database is small on purpose (the Docker image generates the 
 ```bash
 cd backend
 python -m scripts.seed --db data/full.db --candidates 100000 --jobs 10000 \
-    --demo-accounts --loadtest-users 50 --reset      # about 30 seconds, 75 MB
+    --demo-accounts --loadtest-users 50 --reset      # about 30 seconds, 80 MB
 DATABASE_URL=sqlite:///./data/full.db uvicorn app.main:app
 python -m scripts.benchmark --db data/full.db        # query plans and timings
 ```
@@ -107,11 +108,11 @@ Frontend (`frontend/.env`, set at build time):
 
 ```bash
 cd backend
-pytest --cov=app                  # 263 tests, coverage gate at 80% (currently 99%)
+pytest --cov=app                  # 266 tests, coverage gate at 80% (currently 99%)
 ruff check . && black --check .
 
 cd frontend
-npm test                          # 72 tests
+npm test                          # 74 tests
 npm run lint && npm run format:check
 ```
 

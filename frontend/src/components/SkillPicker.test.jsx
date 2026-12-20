@@ -7,9 +7,11 @@ import SkillPicker, { resetSkillCatalogCache } from './SkillPicker';
 vi.mock('../api/endpoints', () => ({
   reference: {
     skills: vi.fn().mockResolvedValue([
-      { id: 1, name: 'Python' },
-      { id: 2, name: 'PostgreSQL' },
-      { id: 3, name: 'React' },
+      { id: 1, name: 'Python', category: 'Programming languages' },
+      { id: 2, name: 'PostgreSQL', category: 'Databases' },
+      { id: 3, name: 'React', category: 'Web frontend' },
+      { id: 4, name: 'CSS', category: 'Web frontend' },
+      { id: 5, name: 'C', category: 'Programming languages' },
     ]),
   },
 }));
@@ -76,6 +78,25 @@ describe('SkillPicker', () => {
     render(<Harness withYears initial={[{ name: 'Python', years: '' }]} />);
     await userEvent.type(screen.getByLabelText('Years of Python'), '3');
     expect(screen.getByTestId('value')).toHaveTextContent('"years":"3"');
+  });
+
+  it('puts the exact name first, so one-letter languages can be found', async () => {
+    render(<Harness />);
+    await userEvent.type(screen.getByLabelText('Skills'), 'c');
+    await screen.findByRole('button', { name: 'Add C' });
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByTestId('value')).toHaveTextContent('[{"name":"C"}]');
+  });
+
+  it('lets people browse by category without typing', async () => {
+    render(<Harness />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Browse all 5 skills' }));
+    await userEvent.selectOptions(screen.getByLabelText('Category'), 'Programming languages');
+    expect(screen.queryByRole('button', { name: 'Add React' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add Python' }));
+    expect(screen.getByTestId('value')).toHaveTextContent('"Python"');
+    expect(screen.queryByRole('button', { name: 'Add Python' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add C' })).toBeInTheDocument();
   });
 
   it('stops at the limit', async () => {

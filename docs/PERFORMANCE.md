@@ -6,13 +6,13 @@ Target: 100,000 candidates and 10,000 jobs, with search and ranking that stay fa
 
 | | |
 |---|---|
-| Dataset | 100,001 candidates, 10,006 jobs, 770,527 candidate-skill rows, 50,868 job-skill rows, 353 skills, 107 cities. 75 MB SQLite file. |
-| Data shape | 26 role archetypes (backend developer, data analyst, designer...). Skills cluster the way real ones do instead of being uniform random, which matters because uniform data makes every skill equally rare and flatters any index. |
+| Dataset | 100,001 candidates, 10,006 jobs, 897,374 candidate-skill rows, 54,624 job-skill rows, 1,207 skills, 107 cities. 78 MB SQLite file. |
+| Data shape | 41 role archetypes (backend developer, data analyst, designer...). Skills cluster the way real ones do instead of being uniform random, which matters because uniform data makes every skill equally rare and flatters any index. |
 | Machine | Windows 11 laptop, Intel i5-13500HX (14 cores, 20 threads), 15.7 GB RAM. |
 | Server | `uvicorn --workers 4`, SQLite in WAL mode, default settings except rate limits raised for the load test. |
 | Load generator | Locust on the same machine, so the server and the generator compete for CPU. Numbers on separate machines would be better, not worse. |
 
-These are one developer's laptop numbers, not a capacity guarantee. Timings vary by about ±30% between runs, so ranges are given where it matters.
+These are one developer's laptop numbers, not a capacity guarantee. Timings vary a lot between runs on this machine, sometimes by a factor of three, so ranges are given.
 
 ## How a search is answered
 
@@ -53,14 +53,14 @@ Both plans begin with an index search on skills. A test asserts this, so a later
 
 ## Timings
 
-25 random jobs and 25 random candidates per run, in milliseconds. Three runs on the final database:
+25 random jobs and 25 random candidates per run, in milliseconds. Three runs on the current dataset:
 
 | Operation | p50 | p95 |
 |---|---|---|
-| Candidates for a job: shortlist query | 131 to 182 | 311 to 398 |
-| Candidates for a job: full ranking (shortlist, load, score) | 229 to 291 | 413 to 470 |
-| Jobs for a candidate: shortlist query | 24 to 34 | 67 to 72 |
-| Jobs for a candidate: full ranking | 105 to 155 | 206 to 231 |
+| Candidates for a job: shortlist query | 123 to 219 | 227 to 452 |
+| Candidates for a job: full ranking (shortlist, load, score) | 122 to 353 | 334 to 537 |
+| Jobs for a candidate: shortlist query | 10 to 34 | 16 to 58 |
+| Jobs for a candidate: full ranking | 41 to 144 | 60 to 210 |
 
 A repeat of either within the cache lifetime, which is what paging through results produces, skips the shortlist and the scoring entirely; see [the cache](#the-cache).
 
@@ -68,15 +68,15 @@ A repeat of either within the cache lifetime, which is what paging through resul
 
 | Approach, one job against 100,000 candidates | Time |
 |---|---|
-| Load and score every candidate in Python, no shortlist (median of 3) | 7,160 ms |
-| SQL shortlist, then score the shortlist (p50) | 289 ms |
+| Load and score every candidate in Python, no shortlist (median of 3) | 5,290 to 8,287 ms |
+| SQL shortlist, then score the shortlist (p50) | 122 to 353 ms |
 
-The shortlist is about 25 times faster than brute force, and the SQL score is exact, so the result is identical.
+The shortlist is roughly 23 to 43 times faster than brute force, and the SQL score is exact, so the result is identical.
 
-Two further comparisons from development, on the same inputs:
+Two further comparisons:
 
-- **Aggregate before joining.** The first version of the candidate shortlist joined the profile table once per (candidate, skill) pair. Grouping first and joining after cut individual heavy jobs by roughly 30 to 65 percent (examples: 623 to 402 ms, 559 to 304 ms, 286 to 162 ms, 57 to 20 ms).
-- **The skill index.** The same shortlist query with `ix_candidate_skills_skill_candidate` dropped took 210 ms (p50 of 5) instead of 156 ms. Without it the plan is `SCAN candidate_skills USING COVERING INDEX sqlite_autoindex_candidate_skills_1`, which reads all 770,527 rows. The gain is modest at this size because the table is still small enough to scan quickly, and it grows with the table: a scan costs in proportion to the whole table, an index lookup in proportion to the rows that match.
+- **Aggregate before joining.** The first version of the candidate shortlist joined the profile table once per (candidate, skill) pair. Grouping first and joining after, measured during development on an earlier dataset, cut individual heavy jobs by roughly 30 to 65 percent (examples: 623 to 402 ms, 559 to 304 ms, 286 to 162 ms, 57 to 20 ms).
+- **The skill index.** The same shortlist query with `ix_candidate_skills_skill_candidate` dropped took 395 to 463 ms (p50 of 5) instead of 123 to 139 ms in two runs. In the third it was not slower (135 ms against 219 ms), so treat a single comparison with caution. Without the index the plan is `SCAN candidate_skills USING COVERING INDEX sqlite_autoindex_candidate_skills_1`, which reads all 897,374 rows. The benefit grows with the table: a scan costs in proportion to the whole table, an index lookup in proportion to the rows that match.
 
 Plan without the index, for reference:
 
@@ -117,6 +117,8 @@ A repeated search is served from the cache with exactly 4 queries, and the test 
 | B | 100 | 0.5 to 2 s | 8,148 | 0 | 68.4 | 25 ms | 1,200 ms | 2,700 ms |
 | C | 50 | none | 16,648 | 0 | 187.4 | 58 ms | 1,200 ms | 4,400 ms |
 
+These runs were made on the earlier dataset (353 skills, 770,527 candidate-skill rows) and have not been repeated since the skill list grew.
+
 All aggregated across endpoints. Per endpoint, run A (50 users, 90 seconds):
 
 | Endpoint | Requests | p50 | p95 | p99 |
@@ -147,11 +149,11 @@ The deployed API runs the full 100,000 / 10,000 dataset on Render's free instanc
 
 | Request | CPU time on the laptop | Estimate at 0.1 CPU |
 |---|---|---|
-| Sign in | 180 ms | about 1.8 s |
-| Job search, demo candidate | 98 ms | about 1.0 s |
-| Rank candidates, the six demo jobs | 153 to 306 ms | about 1.5 to 3.1 s |
+| Sign in | 180 to 318 ms | about 1.8 to 3.2 s |
+| Job search, demo candidate | 98 to 130 ms | about 1.0 to 1.3 s |
+| Rank candidates, the six demo jobs | 122 to 316 ms | about 1.2 to 3.2 s |
 
-The server peaked at 167 MB of memory in the same run. Requests that arrive together share that tenth of a CPU and queue behind each other.
+The server peaked at 170 MB of memory. Requests that arrive together share that tenth of a CPU and queue behind each other.
 
 ## The cache
 

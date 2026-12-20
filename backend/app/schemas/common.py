@@ -68,6 +68,10 @@ class SkillRef(BaseModel):
     name: str
 
 
+class CatalogSkill(SkillRef):
+    category: str
+
+
 class SkillYearsOut(SkillRef):
     years: float | None = None
 

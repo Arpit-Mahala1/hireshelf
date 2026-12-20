@@ -3,23 +3,33 @@
 import re
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import Connection, insert, select
 from sqlalchemy.orm import Session
 
 from app.core.cache import get_cache
 from app.core.config import get_settings
 from app.core.errors import Unprocessable
+from app.data.skills import CATEGORY_OF, SKILLS
 from app.models import Location, Skill
-from app.schemas.common import LocationOut, SkillRef
+from app.schemas.common import CatalogSkill, LocationOut
 
 
 def slugify(name: str) -> str:
     return re.sub(r"\s+", " ", name.strip()).lower()
 
 
+def add_missing_skills(conn: Connection) -> int:
+    """Inserts catalog skills the database does not have yet. Never changes existing rows."""
+    known = set(conn.scalars(select(Skill.slug)))
+    missing = [{"name": s, "slug": slugify(s)} for s in SKILLS if slugify(s) not in known]
+    if missing:
+        conn.execute(insert(Skill), missing)
+    return len(missing)
+
+
 @dataclass(frozen=True)
 class Catalog:
-    skills: tuple[SkillRef, ...]  # sorted by name
+    skills: tuple[CatalogSkill, ...]  # sorted by name
     skill_names: dict[int, str]
     skill_ids: dict[str, int]  # slug -> id
     locations: tuple[LocationOut, ...]  # sorted by label
@@ -52,7 +62,7 @@ class Catalog:
         matches = (loc for loc in self.locations if needle in loc.label.lower())
         return [loc for _, loc in zip(range(limit), matches, strict=False)]
 
-    def search_skills(self, query: str, limit: int) -> list[SkillRef]:
+    def search_skills(self, query: str, limit: int) -> list[CatalogSkill]:
         needle = slugify(query)
         matches = (s for s in self.skills if needle in s.name.lower())
         return [s for _, s in zip(range(limit), matches, strict=False)]
@@ -63,7 +73,10 @@ def _load_catalog(db: Session) -> Catalog:
     places = db.execute(select(Location).order_by(Location.city, Location.region)).scalars().all()
     locations = tuple(LocationOut(id=p.id, label=p.label, country=p.country) for p in places)
     return Catalog(
-        skills=tuple(SkillRef(id=s.id, name=s.name) for s in skills),
+        skills=tuple(
+            CatalogSkill(id=s.id, name=s.name, category=CATEGORY_OF.get(s.name, "Other"))
+            for s in skills
+        ),
         skill_names={s.id: s.name for s in skills},
         skill_ids={s.slug: s.id for s in skills},
         locations=locations,

@@ -1,3 +1,4 @@
+from app.data.skills import SKILLS
 from tests.helpers import register
 
 API = "/api/v1"
@@ -8,7 +9,7 @@ def test_skills_list_is_available_to_signed_in_users(client):
     skills = user.get(f"{API}/skills").json()
     assert len(skills) > 300
     assert skills == sorted(skills, key=lambda s: s["name"])
-    assert {"id", "name"} == set(skills[0])
+    assert {"id", "name", "category"} == set(skills[0])
     assert client.get(f"{API}/skills").status_code == 401
 
 
@@ -33,3 +34,13 @@ def test_error_shape_for_unknown_routes_and_methods(client):
     assert missing.json() == {"error": {"code": "not_found", "message": "That does not exist."}}
     wrong_method = client.put("/health")
     assert wrong_method.status_code == 405
+
+
+def test_the_whole_catalog_is_returned_with_categories(client):
+    user = register(client, "candidate")
+    skills = user.get(f"{API}/skills").json()
+    assert len(skills) == len(SKILLS)
+    by_name = {s["name"]: s["category"] for s in skills}
+    assert by_name["COBOL"] == "Programming languages"
+    assert by_name["Hindi"] == "Spoken languages"
+    assert by_name["Nursing"] == "Healthcare"

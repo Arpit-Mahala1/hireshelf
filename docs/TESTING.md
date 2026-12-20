@@ -2,8 +2,8 @@
 
 | Suite | Tool | Tests | Coverage |
 |---|---|---|---|
-| Backend | pytest | 263 | 99% of `app/` (CI fails under 80%) |
-| Frontend | Vitest and React Testing Library | 72 | 83% of statements |
+| Backend | pytest | 266 | 99% of `app/` (CI fails under 80%) |
+| Frontend | Vitest and React Testing Library | 74 | 83% of statements |
 | Load | Locust | scenario, not pass/fail | see [PERFORMANCE.md](PERFORMANCE.md) |
 
 Run everything the way CI does:

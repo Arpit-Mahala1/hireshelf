@@ -3,6 +3,7 @@
 import sqlite3
 
 from app.core.security import verify_password
+from app.data.skills import SKILLS
 from scripts.prepare_db import DEMO_DB, prepare
 
 
@@ -49,3 +50,18 @@ def test_committed_demo_database_has_the_two_documented_logins():
             "SELECT COUNT(*) FROM users WHERE password_hash != '!'"
         ).fetchone()[0]
     assert real == 2
+
+
+def test_an_older_database_gains_new_skills_without_losing_data(tmp_path):
+    target = tmp_path / "old.db"
+    url = f"sqlite:///{target}"
+    prepare(url)
+    cobol = "(SELECT id FROM skills WHERE name = 'COBOL')"
+    with sqlite3.connect(target) as connection:  # make it look like it predates one skill
+        connection.execute(f"DELETE FROM candidate_skills WHERE skill_id = {cobol}")  # noqa: S608
+        connection.execute(f"DELETE FROM job_skills WHERE skill_id = {cobol}")  # noqa: S608
+        connection.execute("DELETE FROM skills WHERE name = 'COBOL'")
+    links = count(target, "candidate_skills")
+    prepare(url)
+    assert count(target, "skills") == len(SKILLS)
+    assert count(target, "candidate_skills") == links

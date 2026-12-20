@@ -16,7 +16,64 @@ export function resetSkillCatalogCache() {
   catalogPromise = null;
 }
 
-const MAX_SUGGESTIONS = 8;
+const MAX_SUGGESTIONS = 20;
+
+/** Lower is better: the exact name, then names that start with the text, then words that do. */
+function rank(name, needle) {
+  if (name === needle) return 0;
+  if (name.startsWith(needle)) return 1;
+  if (name.split(/[\s./()&-]+/).some((word) => word.startsWith(needle))) return 2;
+  return 3;
+}
+
+function findMatches(catalog, needle) {
+  return catalog
+    .map((skill) => ({ skill, lower: skill.name.toLowerCase() }))
+    .filter(({ lower }) => lower.includes(needle))
+    .map((entry) => ({ ...entry, rank: rank(entry.lower, needle) }))
+    .sort((a, b) => a.rank - b.rank || a.lower.localeCompare(b.lower))
+    .map(({ skill }) => skill);
+}
+
+function BrowseSkills({ catalog, isTaken, onAdd, disabled }) {
+  const id = useId();
+  const [category, setCategory] = useState('');
+  const categories = [...new Set(catalog.map((s) => s.category))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  const inCategory = catalog.filter((s) => s.category === category && !isTaken(s.name));
+
+  return (
+    <div className="browse">
+      <label htmlFor={id}>Category</label>
+      <select id={id} value={category} onChange={(event) => setCategory(event.target.value)}>
+        <option value="">Choose a category</option>
+        {categories.map((name) => (
+          <option key={name} value={name}>
+            {name}
+          </option>
+        ))}
+      </select>
+      {category && (
+        <ul className="browse-list" aria-label={`Skills in ${category}`}>
+          {inCategory.map((skill) => (
+            <li key={skill.id}>
+              <button
+                type="button"
+                className="browse-skill"
+                aria-label={`Add ${skill.name}`}
+                disabled={disabled}
+                onClick={() => onAdd(skill.name)}
+              >
+                {skill.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function SkillPicker({
   label,
@@ -32,6 +89,7 @@ export default function SkillPicker({
   const [catalog, setCatalog] = useState([]);
   const [loadError, setLoadError] = useState(null);
   const [query, setQuery] = useState('');
+  const [browsing, setBrowsing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -47,13 +105,13 @@ export default function SkillPicker({
     () => new Set([...selected.map((s) => s.name), ...exclude].map((n) => n.toLowerCase())),
     [selected, exclude],
   );
-  const matches = useMemo(() => {
+  const isTaken = (name) => taken.has(name.toLowerCase());
+  const found = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return [];
-    return catalog
-      .filter((s) => s.name.toLowerCase().includes(needle) && !taken.has(s.name.toLowerCase()))
-      .slice(0, MAX_SUGGESTIONS);
+    return findMatches(catalog, needle).filter((s) => !taken.has(s.name.toLowerCase()));
   }, [catalog, query, taken]);
+  const matches = found.slice(0, MAX_SUGGESTIONS);
 
   const atLimit = selected.length >= max;
 
@@ -90,7 +148,7 @@ export default function SkillPicker({
         aria-describedby={`${id}-status`}
       />
       <p id={`${id}-status`} className="visually-hidden" aria-live="polite">
-        {query.trim() ? `${matches.length} matching skills` : ''}
+        {query.trim() ? `${found.length} matching skills` : ''}
       </p>
       {loadError && <p className="field-error">Could not load the skill list.</p>}
       {matches.length > 0 && (
@@ -104,8 +162,26 @@ export default function SkillPicker({
           ))}
         </ul>
       )}
+      {found.length > matches.length && (
+        <p className="hint">
+          Showing {matches.length} of {found.length}. Keep typing to narrow the list.
+        </p>
+      )}
       {query.trim() && catalog.length > 0 && matches.length === 0 && (
         <p className="hint">No skill in the list matches &quot;{query.trim()}&quot;.</p>
+      )}
+      {catalog.length > 0 && (
+        <button
+          type="button"
+          className="browse-toggle"
+          aria-expanded={browsing}
+          onClick={() => setBrowsing((open) => !open)}
+        >
+          {browsing ? 'Close the skill list' : `Browse all ${catalog.length} skills`}
+        </button>
+      )}
+      {browsing && (
+        <BrowseSkills catalog={catalog} isTaken={isTaken} onAdd={add} disabled={atLimit} />
       )}
       {selected.length > 0 && (
         <ul className="chosen" aria-label={`Selected: ${label}`}>

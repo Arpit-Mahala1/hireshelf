@@ -111,7 +111,7 @@ Available to any signed-in user.
 
 | Method and path | Description |
 |---|---|
-| `GET /skills?q=&limit=` | Skills as `{id, name}`, filtered by a name fragment. `limit` up to 500. |
+| `GET /skills?q=&limit=` | Skills as `{id, name, category}`, filtered by a name fragment. Returns the whole list by default; `limit` up to 2000. |
 | `GET /locations?q=&limit=` | Cities as `{id, label, country}`. `limit` up to 100. |
 
 ## Candidate profile (role: candidate)

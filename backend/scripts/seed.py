@@ -33,8 +33,15 @@ from app.data.seed_people import (  # noqa: E402
     FIRST_NAMES,
     LAST_NAMES,
 )
-from app.data.seed_profiles import ARCHETYPES, GENERAL_SKILLS, SENIORITY, Archetype  # noqa: E402
-from app.data.skills import SKILLS  # noqa: E402
+from app.data.seed_profiles import (  # noqa: E402
+    ARCHETYPES,
+    GENERAL_SKILLS,
+    SENIORITY,
+    SPOKEN_LANGUAGES,
+    SPOKEN_WEIGHTS,
+    Archetype,
+)
+from app.data.skills import SKILL_GROUPS  # noqa: E402
 from app.models import (  # noqa: E402
     CandidateLocation,
     CandidateProfile,
@@ -45,7 +52,7 @@ from app.models import (  # noqa: E402
     Skill,
     User,
 )
-from app.repositories.reference import slugify  # noqa: E402
+from app.repositories.reference import add_missing_skills  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 UNUSABLE_HASH = "!"  # never matches a password, so seeded bulk users cannot log in
@@ -134,6 +141,9 @@ class Generator:
             names = list(archetype.core[:2])
         names += rng.sample(archetype.common, min(len(archetype.common), rng.randint(1, 6)))
         names += rng.sample(GENERAL_SKILLS, rng.choice([0, 0, 1, 2]))
+        group = SKILL_GROUPS[archetype.group]
+        names += rng.sample(group, rng.choice([0, 0, 0, 1, 1, 2]))
+        names += rng.choices(SPOKEN_LANGUAGES, SPOKEN_WEIGHTS, k=rng.choice([0, 0, 0, 1, 1, 2]))
         if rng.random() < 0.08:  # someone moving between fields
             other = self.archetype()
             names += rng.sample(other.core, min(2, len(other.core)))
@@ -155,6 +165,11 @@ class Generator:
         nice = rng.sample(pool, min(nice_count, len(pool)))
         flags = {self.skill_ids[name]: True for name in required}
         flags.update({self.skill_ids[name]: False for name in nice})
+        if rng.random() < 0.3:  # an occasional less common skill from the same field
+            flags.setdefault(self.skill_ids[rng.choice(SKILL_GROUPS[archetype.group])], False)
+        if rng.random() < 0.1:
+            language = rng.choices(SPOKEN_LANGUAGES, SPOKEN_WEIGHTS)[0]
+            flags.setdefault(self.skill_ids[language], False)
         return flags
 
 
@@ -174,8 +189,8 @@ def description(
 
 
 def seed_reference(conn) -> tuple[dict[str, int], list[int]]:
-    if conn.execute(select(Skill.id).limit(1)).first() is None:
-        bulk_insert(conn, Skill, [{"name": s, "slug": slugify(s)} for s in SKILLS])
+    add_missing_skills(conn)
+    if conn.execute(select(Location.id).limit(1)).first() is None:
         bulk_insert(
             conn,
             Location,

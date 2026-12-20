@@ -129,5 +129,5 @@ That is a claim, so it is tested (`tests/integration/test_shortlist.py`):
 ### Limits
 
 - Only the top 1,000 per search are ever ranked. Pages beyond that do not exist. For a person browsing a hiring list that is not a practical limit, and the interface says so when it applies.
-- Scores depend on exact skill identity. Skills come from a fixed list of 353 entries, which avoids spelling variants such as "ReactJS" against "React", but also means a skill that is not on the list cannot be entered.
+- Scores depend on exact skill identity. Skills come from a fixed list of 1,207 entries, which avoids spelling variants such as "ReactJS" against "React", but also means a skill that is not on the list cannot be entered.
 - The experience and location curves are judgement calls. They are easy to change and are the first thing to adjust against real hiring outcomes if the system had any.

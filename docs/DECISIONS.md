@@ -73,7 +73,7 @@ Short records of the choices that shaped the project, in the order a reader is l
 
 **Context.** Render's free disk is wiped on every restart and spin-down, so a database created at runtime is gone.
 **Decision.** The Dockerfile runs the seed script (100,000 candidates, 10,000 jobs) while the image is built. On start, if no database file exists, `scripts/prepare_db.py` copies that file into place and runs migrations. A 1.7 MB database with 2,000 candidates and 500 jobs stays committed for local runs without Docker. Only two demo accounts have real password hashes.
-**Why.** The live site shows the target scale, nothing is seeded on boot, and the roughly 70 MB file never enters Git. The seed uses a fixed random seed, so every build produces the same data.
+**Why.** The live site shows the target scale, nothing is seeded on boot, and the roughly 80 MB file never enters Git. The seed uses a fixed random seed, so every build produces the same data.
 **Cost.** Builds take longer. The free instance has 0.1 CPU, so sign-in, search and ranking are slow there ([PERFORMANCE.md](PERFORMANCE.md#the-live-demo)). Anything registered on the live site disappears on restart.
 
 ## 13. Unusable password hashes for generated users

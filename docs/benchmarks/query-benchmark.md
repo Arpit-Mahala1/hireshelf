@@ -29,19 +29,19 @@ USE TEMP B-TREE FOR ORDER BY
 
 | Operation | p50 | p95 | max |
 |---|---|---|---|
-| Candidates for a job: shortlist query | 155.6 | 312.0 | 325.1 |
-| Candidates for a job: full ranking (shortlist, load, score) | 289.3 | 443.0 | 544.2 |
-| Jobs for a candidate: shortlist query | 34.2 | 72.2 | 88.4 |
-| Jobs for a candidate: full ranking (shortlist, load, score) | 155.3 | 230.6 | 232.5 |
+| Candidates for a job: shortlist query | 139.2 | 226.5 | 279.9 |
+| Candidates for a job: full ranking (shortlist, load, score) | 206.5 | 333.7 | 349.6 |
+| Jobs for a candidate: shortlist query | 17.7 | 32.1 | 40.0 |
+| Jobs for a candidate: full ranking (shortlist, load, score) | 94.1 | 137.2 | 147.1 |
 
 ## Before and after
 
 | Approach (candidates for one job) | Time |
 |---|---|
-| Score every candidate in Python (no shortlist), median of 3 | 7,160 ms |
-| SQL shortlist, then score the shortlist (p50) | 289.3 ms |
-| Shortlist query with the inverted index dropped (p50 of 5) | 209.6 ms |
-| Shortlist query with the inverted index (p50) | 155.6 ms |
+| Score every candidate in Python (no shortlist), median of 3 | 5,728 ms |
+| SQL shortlist, then score the shortlist (p50) | 206.5 ms |
+| Shortlist query with the inverted index dropped (p50 of 5) | 394.9 ms |
+| Shortlist query with the inverted index (p50) | 139.2 ms |
 
 Plan without the index:
 

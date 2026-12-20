@@ -1,6 +1,6 @@
 from app.data.locations import LOCATIONS
 from app.data.seed_profiles import ARCHETYPES, GENERAL_SKILLS
-from app.data.skills import SKILLS
+from app.data.skills import SKILL_GROUPS, SKILLS
 
 
 def test_skill_catalog_has_no_duplicates_and_all_names_fit_validation():
@@ -23,3 +23,9 @@ def test_every_archetype_skill_exists_in_the_catalog():
         for skill in (*archetype.core, *archetype.common):
             assert skill in known, f"{archetype.name}: {skill}"
     assert set(GENERAL_SKILLS) <= known
+
+
+def test_every_category_feeds_the_generated_data():
+    # A category nobody draws from would leave its skills on no profile and no job.
+    drawn = {a.group for a in ARCHETYPES} | {"Workplace and soft skills"}
+    assert drawn == set(SKILL_GROUPS)
