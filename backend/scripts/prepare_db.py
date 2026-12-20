@@ -3,8 +3,9 @@
     python -m scripts.prepare_db
 
 On hosts with an ephemeral disk (Render's free tier) the database file is gone after every
-restart. If the file is missing, the small demo database committed at data/demo.db is copied
-into place; then Alembic brings the schema up to date. Anything users registered earlier is
+restart. If the file is missing, data/demo.db is copied into place (the Docker image generates
+a full-size one at build time; the small committed one serves local runs); then Alembic brings
+the schema up to date. Anything users registered earlier is
 lost on restart. That is expected on the demo deployment and documented in the README.
 """
 

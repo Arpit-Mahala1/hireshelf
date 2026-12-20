@@ -10,5 +10,4 @@ tests
 locustfile.py
 requirements-dev.txt
 .env
-*.db
-!data/demo.db
+**/*.db

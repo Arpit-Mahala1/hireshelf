@@ -8,11 +8,11 @@ It is built to stay fast at 100,000 candidates and 10,000 jobs on a single SQLit
 
 | | |
 |---|---|
-| Live app | `https://<your-app>.vercel.app` (fill in after deploying, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) |
-| API docs | `https://<your-api>.onrender.com/docs` |
+| Live app | https://hireshelf.vercel.app |
+| API docs | https://hireshelf-api.onrender.com/docs |
 | Source | this repository |
 
-The demo site runs on free hosting. The server sleeps when idle and the first request after a sleep can take about a minute; the app shows a "server is waking up" message while it retries. **Anything registered on the live site disappears when the server restarts**, because the free disk is not persistent. Each restart starts again from the bundled demo database.
+The demo site runs on free hosting. The server sleeps when idle and the first request after a sleep can take about a minute; the app shows a "server is waking up" message while it retries. **Anything registered on the live site disappears when the server restarts**, because the free disk is not persistent. Each restart starts again from the dataset built into the server image. The free instance has a tenth of a CPU, so signing in, searching and ranking take a few seconds there.
 
 ## Demo accounts
 
@@ -21,7 +21,7 @@ The demo site runs on free hosting. The server sleeps when idle and the first re
 | Candidate | `demo.candidate@example.com` | `demo-candidate-2026` |
 | Employer | `demo.employer@example.com` | `demo-employer-2026` |
 
-The demo database holds 2,000 generated candidates and 500 generated jobs. All names, companies and addresses are made up. The other accounts in it have no usable password.
+The live site holds 100,000 generated candidates and 10,000 generated jobs; the small database committed for local runs holds 2,000 and 500. All names, companies and addresses are made up. The other accounts in it have no usable password.
 
 ## What it does
 
@@ -67,7 +67,7 @@ With Docker instead: copy `.env.example` to `.env`, set `JWT_SECRET`, run `docke
 
 ### Generating a large dataset
 
-The committed demo database is small on purpose. To reproduce the 100,000 / 10,000 numbers in [docs/PERFORMANCE.md](docs/PERFORMANCE.md):
+The committed demo database is small on purpose (the Docker image generates the full size while it builds). To reproduce the 100,000 / 10,000 numbers in [docs/PERFORMANCE.md](docs/PERFORMANCE.md):
 
 ```bash
 cd backend

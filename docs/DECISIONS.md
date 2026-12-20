@@ -69,12 +69,12 @@ Short records of the choices that shaped the project, in the order a reader is l
 **Why.** Behind Render's proxy every connection otherwise appears to come from the proxy, so one limit would be shared by all users. Taking the entry the trusted proxy appended means a client cannot invent its own address by sending the header itself.
 **Cost.** The number must match the real proxy chain. It is the first thing to check after deploying ([DEPLOYMENT.md](DEPLOYMENT.md#check-trusted_proxy_count)).
 
-## 12. A small demo database, copied at start
+## 12. The demo dataset is generated at image build time
 
 **Context.** Render's free disk is wiped on every restart and spin-down, so a database created at runtime is gone.
-**Decision.** Commit a 1.7 MB database with 2,000 candidates and 500 jobs. On start, if no database file exists, `scripts/prepare_db.py` copies it into place and runs migrations. Only two demo accounts have real password hashes.
-**Why.** The live site always has data and no seeding happens on boot. The full 100,000-row dataset is far too large to commit and to load on a small free instance, so it is generated locally and used for the load test and the documented timings.
-**Cost.** Anything registered on the live site disappears on restart. This is stated in the README.
+**Decision.** The Dockerfile runs the seed script (100,000 candidates, 10,000 jobs) while the image is built. On start, if no database file exists, `scripts/prepare_db.py` copies that file into place and runs migrations. A 1.7 MB database with 2,000 candidates and 500 jobs stays committed for local runs without Docker. Only two demo accounts have real password hashes.
+**Why.** The live site shows the target scale, nothing is seeded on boot, and the roughly 70 MB file never enters Git. The seed uses a fixed random seed, so every build produces the same data.
+**Cost.** Builds take longer. The free instance has 0.1 CPU, so sign-in, search and ranking are slow there ([PERFORMANCE.md](PERFORMANCE.md#the-live-demo)). Anything registered on the live site disappears on restart.
 
 ## 13. Unusable password hashes for generated users
 

@@ -141,6 +141,18 @@ How to read this:
 
 Do not run the load test against the deployed demo. It is a shared free service, the rate limits will (correctly) block it, and the result would measure the host's throttling instead of the code.
 
+## The live demo
+
+The deployed API runs the full 100,000 / 10,000 dataset on Render's free instance (0.1 CPU, 512 MB). These are estimates, not measurements on Render: CPU time per uncached request was measured on the development laptop, then multiplied by ten. Expect the real figures to be somewhat worse.
+
+| Request | CPU time on the laptop | Estimate at 0.1 CPU |
+|---|---|---|
+| Sign in | 180 ms | about 1.8 s |
+| Job search, demo candidate | 98 ms | about 1.0 s |
+| Rank candidates, the six demo jobs | 153 to 306 ms | about 1.5 to 3.1 s |
+
+The server peaked at 167 MB of memory in the same run. Requests that arrive together share that tenth of a CPU and queue behind each other.
+
 ## The cache
 
 Ranked results are kept in a small in-process cache (`app/core/cache.py`):
@@ -156,7 +168,7 @@ What it costs:
 
 - **Staleness.** A write clears the affected entries in the process that handled it. With one worker the next read is fresh. With several workers, others may serve an older result for up to 60 seconds. Rankings do not need to be real-time, but it is a real inconsistency.
 - **Memory.** An entry holds up to 1,000 scored rows, so 512 entries could hold on the order of half a million rows. That is bounded but not small; lower `cache_max_entries` on a small instance.
-- **Cold starts.** The cache is empty after every restart, which on the free host is also when the demo database is reinstalled.
+- **Cold starts.** The cache is empty after every restart, which on the free host is also when the database is reinstalled.
 - **No sharing between processes or machines.**
 
 A shared cache such as Redis fixes the last two and the staleness problem, at the price of another service to run. It was not worth adding for one process.

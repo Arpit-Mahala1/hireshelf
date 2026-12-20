@@ -7,7 +7,7 @@ Deploy in this order, because each step needs the address from the one before: A
 ## What to know about the free tiers
 
 - **Render free web services sleep.** After 15 minutes without traffic the service spins down; the next request waits about a minute for it to start ([Render docs](https://render.com/docs/free)). The web app polls `/health` and shows a "server is waking up" message meanwhile.
-- **The disk is ephemeral.** Files written by the service, including a SQLite database, are lost on every restart, redeploy and spin-down. The container therefore installs the bundled demo database each time it starts with no database present. **Accounts and data created on the live site vanish on restart**, and the README says so.
+- **The disk is ephemeral.** Files written by the service, including a SQLite database, are lost on every restart, redeploy and spin-down. The image therefore generates a 100,000 candidate / 10,000 job dataset while it builds, and the container copies it into place each time it starts with no database present. **Accounts and data created on the live site vanish on restart**, and the README says so.
 - A free web service uses the monthly free instance hours while it is running. See [DECISIONS.md, item 16](DECISIONS.md#16-uptime-pings-not-used) before setting up an uptime monitor.
 
 If a persistent database is ever wanted, attach a paid persistent disk and point `DATABASE_URL` at it (the start-up step leaves an existing file alone), or move to PostgreSQL ([PERFORMANCE.md](PERFORMANCE.md#sqlite-what-it-is-good-for-and-where-it-stops)).

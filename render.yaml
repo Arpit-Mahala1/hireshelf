@@ -19,6 +19,6 @@ services:
       # Too high a value lets callers spoof their IP; too low shares one limit between everyone.
       - key: TRUSTED_PROXY_COUNT
         value: "1"
-      # Free-tier disk is wiped on every restart. The demo database is copied in at start-up.
+      # Free-tier disk is wiped on every restart. The dataset built into the image is copied in at start-up.
       - key: DATABASE_URL
         value: sqlite:////data/hireshelf.db

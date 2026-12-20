@@ -190,7 +190,7 @@ flowchart LR
     U[Users] --> V["Vercel<br/>static files + CSP headers"]
     U --> RD["Render web service<br/>Docker, one process"]
     RD --> Disk["Ephemeral disk<br/>/data/hireshelf.db"]
-    Img["Image contains data/demo.db"] -. "copied at start if no database exists" .-> Disk
+    Img["Image contains data/demo.db,<br/>generated at build time"] -. "copied at start if no database exists" .-> Disk
 ```
 
-On start the container runs `python -m scripts.prepare_db`, which copies the bundled demo database into place when the file is missing and then applies migrations, and only then starts the server. See [DEPLOYMENT.md](DEPLOYMENT.md).
+On start the container runs `python -m scripts.prepare_db`, which copies the dataset built into the image into place when the file is missing and then applies migrations, and only then starts the server. See [DEPLOYMENT.md](DEPLOYMENT.md).
